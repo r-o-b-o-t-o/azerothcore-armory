@@ -1,3 +1,8 @@
+import * as mysql from "mysql2";
+
+import { IRealmConfig } from "./Config";
+import { DataTablesSsp, IColumnJoin } from "./DataTablesSsp";
+
 export enum EFaction {
 	Horde = 0,
 	Alliance = 1,
@@ -59,5 +64,78 @@ export class Utils {
 			borderColor: obj.borderColor.toString().padStart(padLength, "0"),
 			background: obj.background.toString().padStart(padLength, "0"),
 		};
+	}
+
+	public static getBotSqlParts(
+		enabled: boolean,
+		authDb: string,
+		botsDb: string | undefined,
+		prefix: string,
+	): { joins: IColumnJoin[]; isBotExpr: string } {
+		if (!enabled) {
+			return { joins: [], isBotExpr: "0" };
+		}
+
+		const joins: IColumnJoin[] = [],
+			conds: string[] = [];
+
+		const trimmedPrefix = typeof prefix === "string" ? prefix.trim() : "";
+		const trimmedAuthDb = typeof authDb === "string" ? authDb.trim() : "";
+		if (trimmedPrefix !== "" && /^[A-Za-z0-9_-]+$/.test(trimmedPrefix) && /^[A-Za-z0-9_]+$/.test(trimmedAuthDb)) {
+			joins.push({
+				table1: "characters",
+				column1: "account",
+				table2: "account",
+				column2: "id",
+				database2: trimmedAuthDb,
+				kind: "LEFT",
+			});
+			const escapedPrefix = trimmedPrefix.replace(/[\\%_]/g, "\\$&");
+			conds.push(`COALESCE(\`account\`.\`username\`, '') LIKE ${mysql.escape(`${escapedPrefix}%`)}`);
+		}
+
+		const trimmedBotsDb = typeof botsDb === "string" ? botsDb.trim() : "";
+		if (trimmedBotsDb !== "" && /^[A-Za-z0-9_]+$/.test(trimmedBotsDb)) {
+			joins.push({
+				table1: "characters",
+				column1: "account",
+				table2: "playerbots_account_type",
+				column2: "account_id",
+				database2: trimmedBotsDb,
+				kind: "LEFT",
+			});
+			conds.push("COALESCE(`playerbots_account_type`.`account_type`, 0) > 0");
+		}
+
+		return { joins, isBotExpr: conds.length > 0 ? `COALESCE((${conds.join(" OR ")}), 0)` : "0" };
+	}
+
+	public static isBotDetectionConfigured(prefix: string, playerbotsDatabase?: string): boolean {
+		const trimmedPrefix = typeof prefix === "string" ? prefix.trim() : "";
+		const trimmedBotsDb = typeof playerbotsDatabase === "string" ? playerbotsDatabase.trim() : "";
+		return (
+			(trimmedPrefix !== "" && /^[A-Za-z0-9_-]+$/.test(trimmedPrefix)) || (trimmedBotsDb !== "" && /^[A-Za-z0-9_]+$/.test(trimmedBotsDb))
+		);
+	}
+
+	public static applyBotFilter(
+		ssp: DataTablesSsp,
+		config: { playerbotsModule: boolean; hidePlayerbots: boolean; playerbotAccountPrefix: string },
+		realm: IRealmConfig,
+		showBotsQuery: unknown,
+	): void {
+		const botSql = Utils.getBotSqlParts(
+			config.playerbotsModule,
+			realm.authDatabase,
+			realm.playerbotsDatabase,
+			config.playerbotAccountPrefix,
+		);
+		ssp.extraDataColumns.push(`${botSql.isBotExpr} AS \`isBot\``);
+		ssp.joins.push(...botSql.joins);
+
+		const showBots = showBotsQuery === undefined ? config.hidePlayerbots === false : showBotsQuery === "1" || showBotsQuery === "true";
+		if (config.playerbotsModule && !showBots && botSql.isBotExpr !== "0") {
+			ssp.where(`NOT ${botSql.isBotExpr}`);
+		}
 	}
 }

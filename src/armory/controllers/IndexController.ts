@@ -12,9 +12,16 @@ export class IndexController {
 	}
 
 	public async index(req: express.Request, res: express.Response): Promise<void> {
+		const showBotToggle =
+			this.armory.config.playerbotsModule &&
+			this.armory.config.realms.some((realm) =>
+				Utils.isBotDetectionConfigured(this.armory.config.playerbotAccountPrefix, realm.playerbotsDatabase),
+			);
 		res.render("index.hbs", {
 			title: "Armory",
 			realms: this.armory.config.realms.map((r) => r.name),
+			showBotToggle,
+			hidePlayerbots: this.armory.config.hidePlayerbots,
 		});
 	}
 
@@ -41,6 +48,7 @@ export class IndexController {
 			{ table1: "guild_member", column1: "guildid", table2: "guild", column2: "guildid", kind: "LEFT" },
 		];
 		ssp.extraDataColumns = ["`characters`.`gender`"];
+		Utils.applyBotFilter(ssp, this.armory.config, realm, req.query.showBots);
 
 		if (this.armory.config.hideGameMasters) {
 			ssp.joins.push({

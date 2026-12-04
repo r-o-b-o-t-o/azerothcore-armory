@@ -16,9 +16,12 @@ interface IGuildData {
 	id: number;
 	name: string;
 	leader: string;
+	leaderIsBot: boolean;
 	faction: EFaction;
 	emblem: IEmblem;
 	membersCount: number;
+	membersCountExcludingBots: number;
+	hasBots: boolean;
 }
 
 export class GuildController {
@@ -48,6 +51,10 @@ export class GuildController {
 			title: `Armory - ${guildName}`,
 			realm: realm.name,
 			...guildData,
+			showBotToggle:
+				this.armory.config.playerbotsModule &&
+				Utils.isBotDetectionConfigured(this.armory.config.playerbotAccountPrefix, realm.playerbotsDatabase),
+			hidePlayerbots: this.armory.config.hidePlayerbots,
 		});
 	}
 
@@ -79,6 +86,7 @@ export class GuildController {
 		]);
 		ssp.joins = [{ table1: "guild_member", column1: "guid", table2: "characters", column2: "guid", kind: "LEFT" }];
 		ssp.extraDataColumns = ["`characters`.`gender`"];
+		Utils.applyBotFilter(ssp, this.armory.config, realm, req.query.showBots);
 
 		if (this.armory.config.hideGameMasters) {
 			ssp.joins.push({
@@ -109,6 +117,19 @@ export class GuildController {
 
 	private async getGuildData(realm: IRealmConfig, name: string): Promise<IGuildData> {
 		const db = this.armory.getCharactersDb(realm.name);
+		const botSql = Utils.getBotSqlParts(
+			this.armory.config.playerbotsModule,
+			realm.authDatabase,
+			realm.playerbotsDatabase,
+			this.armory.config.playerbotAccountPrefix,
+		);
+		const botJoins = botSql.joins
+			.map((j) => {
+				const db2 = j.database2 ? `\`${j.database2}\`.` : "";
+				return `LEFT JOIN ${db2}\`${j.table2}\` ON ${db2}\`${j.table2}\`.\`${j.column2}\` = \`${j.table1}\`.\`${j.column1}\``;
+			})
+			.join("\n");
+
 		let [rows] = await db.query({
 			sql: `
 				SELECT guildid, name, leaderguid, EmblemStyle AS emblemStyle, EmblemColor AS emblemColor, BorderStyle AS borderStyle, BorderColor AS borderColor, BackgroundColor AS background
@@ -124,8 +145,10 @@ export class GuildController {
 
 		[rows] = await db.query({
 			sql: `
-				SELECT name, race FROM characters
-				WHERE guid = ?
+				SELECT \`characters\`.\`name\`, \`characters\`.\`race\`, ${botSql.isBotExpr} AS \`isBot\`
+				FROM \`characters\`
+				${botJoins}
+				WHERE \`characters\`.\`guid\` = ?
 			`,
 			values: [guild.leaderguid],
 			timeout: this.armory.config.dbQueryTimeout,
@@ -142,13 +165,32 @@ export class GuildController {
 		});
 		const membersCount = rows[0].count;
 
+		let membersCountExcludingBots = membersCount;
+		if (botSql.isBotExpr !== "0") {
+			[rows] = await db.query({
+				sql: `
+					SELECT COUNT(\`characters\`.\`guid\`) AS \`count\`
+					FROM \`guild_member\`
+					LEFT JOIN \`characters\` ON \`characters\`.\`guid\` = \`guild_member\`.\`guid\`
+					${botJoins}
+					WHERE \`guild_member\`.\`guildid\` = ? AND NOT ${botSql.isBotExpr}
+				`,
+				values: [guild.guildid],
+				timeout: this.armory.config.dbQueryTimeout,
+			});
+			membersCountExcludingBots = rows[0].count;
+		}
+
 		return {
 			id: guild.guildid,
 			name: guild.name,
 			leader: leader.name,
+			leaderIsBot: this.armory.config.playerbotsModule && Boolean(leader.isBot),
 			faction: Utils.getFactionFromRaceId(leader.race),
 			emblem: Utils.makeEmblemObject(guild),
 			membersCount,
+			membersCountExcludingBots,
+			hasBots: this.armory.config.playerbotsModule && membersCount > membersCountExcludingBots,
 		};
 	}
 

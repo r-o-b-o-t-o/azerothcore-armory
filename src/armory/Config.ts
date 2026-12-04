@@ -15,6 +15,7 @@ export interface IRealmConfig {
 	name: string;
 	realmId: number;
 	authDatabase: string;
+	playerbotsDatabase?: string;
 	charactersDatabase: IDatabaseConfig;
 }
 
@@ -31,6 +32,9 @@ export class Config {
 	public iframeMode: IIframeModeConfig;
 	public loadDbcs: boolean;
 	public hideGameMasters: boolean;
+	public playerbotsModule: boolean;
+	public hidePlayerbots: boolean;
+	public playerbotAccountPrefix: string;
 	public transmogModule: boolean;
 	public useZamCdn: boolean;
 	public realms: IRealmConfig[];
@@ -41,12 +45,16 @@ export class Config {
 	private static checkedMissingField = false;
 
 	public static async load(logger: winston.Logger): Promise<Config> {
+		let config: Config;
 		try {
 			await fsp.access("config.json");
-			return await Config.loadFromFile(logger);
+			config = await Config.loadFromFile(logger);
 		} catch (err) {
-			return await Config.loadFromEnv(logger);
+			config = await Config.loadFromEnv(logger);
 		}
+		// Default to hiding playerbots unless explicitly disabled, so legacy configs without the field keep working.
+		config.hidePlayerbots = config.hidePlayerbots !== false;
+		return config;
 	}
 
 	private static async loadFromFile(logger: winston.Logger): Promise<Config> {
