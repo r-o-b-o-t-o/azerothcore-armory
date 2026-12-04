@@ -21,6 +21,7 @@ interface ICharacterData {
 	playerFlags: number;
 	online: number;
 	guild: string;
+	isBot: number;
 }
 
 interface IEquipmentData {
@@ -337,18 +338,29 @@ export class CharacterController {
 			level: charData.level,
 			online: charData.online === 1,
 			guild: charData.guild,
+			isBot: this.armory.config.playerbotsModule && Boolean(charData.isBot),
 		};
 	}
 
 	private async getCharacterData(realm: IRealmConfig, character: string | number): Promise<ICharacterData> {
 		const where = typeof character === "string" ? "LOWER(`characters`.`name`) = LOWER(?)" : "`characters`.`guid` = ?";
+		const botSql = Utils.getBotSqlParts(
+			this.armory.config.playerbotsModule,
+			realm.authDatabase,
+			realm.playerbotsDatabase,
+			this.armory.config.playerbotAccountPrefix,
+		);
+		const botJoins = botSql.joins
+			.map((j) => `LEFT JOIN \`${j.database2}\`.\`${j.table2}\` ON \`${j.table2}\`.\`${j.column2}\` = \`${j.table1}\`.\`${j.column1}\``)
+			.join(" ");
 		const [rows] = await this.armory.getCharactersDb(realm.name).query({
 			sql: `
-				SELECT \`characters\`.\`guid\`, \`characters\`.\`name\`, \`race\`, \`class\`, \`gender\`, \`level\`, \`skin\`, \`face\`, \`hairStyle\`, \`hairColor\`, \`facialStyle\`, \`playerFlags\`, \`online\`, \`guild\`.\`name\` AS \`guild\`
+				SELECT \`characters\`.\`guid\`, \`characters\`.\`name\`, \`race\`, \`class\`, \`gender\`, \`level\`, \`skin\`, \`face\`, \`hairStyle\`, \`hairColor\`, \`facialStyle\`, \`playerFlags\`, \`characters\`.\`online\`, \`guild\`.\`name\` AS \`guild\`, ${botSql.isBotExpr} AS \`isBot\`
 				FROM \`characters\`
 				LEFT JOIN \`guild_member\` ON \`guild_member\`.\`guid\` = \`characters\`.\`guid\`
 				LEFT JOIN \`guild\` ON \`guild\`.\`guildid\` = \`guild_member\`.\`guildid\`
 				LEFT JOIN \`${realm.authDatabase}\`.\`account_access\` ON \`account_access\`.\`id\` = \`characters\`.\`account\` AND \`account_access\`.\`RealmID\` IN (-1, ${realm.realmId}) AND \`account_access\`.\`gmlevel\` > 0
+                                ${botJoins}
 				WHERE
 					${where}
 					AND (\`account_access\`.\`id\` IS NULL OR ? = 0)

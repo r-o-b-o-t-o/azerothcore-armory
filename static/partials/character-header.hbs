@@ -8,7 +8,7 @@
 <br>
 <br>
 
-<div class="char-name title is-size-3">{{name}}</div>
+<div class="char-name title is-size-3">{{name}}{{#if isBot}} <span class="tag is-warning is-light is-medium">Bot</span>{{/if}}</div>
 {{#if guild}}
 <a class="guild-name title is-size-4" href="{{websiteRoot}}/guild/{{realm}}/{{guild}}">&lt;{{guild}}&gt;</a>
 {{/if}}

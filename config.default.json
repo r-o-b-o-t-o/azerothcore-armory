@@ -9,6 +9,9 @@
 	},
 	"loadDbcs": true,
 	"hideGameMasters": true,
+	"playerbotsModule": false,
+	"hidePlayerbots": true,
+	"playerbotAccountPrefix": "RNDBOT",
 	"transmogModule": false,
 	"useZamCdn": false,
 	"realms": [
@@ -16,6 +19,7 @@
 			"name": "AzerothCore",
 			"realmId": 1,
 			"authDatabase": "acore_auth",
+			"playerbotsDatabase": "",
 			"charactersDatabase": {
 				"host": "localhost",
 				"port": 3306,

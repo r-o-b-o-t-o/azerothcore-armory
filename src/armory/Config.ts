@@ -15,6 +15,7 @@ export interface IRealmConfig {
 	name: string;
 	realmId: number;
 	authDatabase: string;
+	playerbotsDatabase: string;
 	charactersDatabase: IDatabaseConfig;
 }
 
@@ -31,6 +32,9 @@ export class Config {
 	public iframeMode: IIframeModeConfig;
 	public loadDbcs: boolean;
 	public hideGameMasters: boolean;
+	public playerbotsModule: boolean;
+	public hidePlayerbots: boolean;
+	public playerbotAccountPrefix: string;
 	public transmogModule: boolean;
 	public useZamCdn: boolean;
 	public realms: IRealmConfig[];

@@ -48,6 +48,8 @@ export class GuildController {
 			title: `Armory - ${guildName}`,
 			realm: realm.name,
 			...guildData,
+			playerbotsModule: this.armory.config.playerbotsModule,
+			hidePlayerbots: this.armory.config.hidePlayerbots,
 		});
 	}
 
@@ -79,6 +81,19 @@ export class GuildController {
 		]);
 		ssp.joins = [{ table1: "guild_member", column1: "guid", table2: "characters", column2: "guid", kind: "LEFT" }];
 		ssp.extraDataColumns = ["`characters`.`gender`"];
+
+		const botSql = Utils.getBotSqlParts(
+			this.armory.config.playerbotsModule,
+			realm.authDatabase,
+			realm.playerbotsDatabase,
+			this.armory.config.playerbotAccountPrefix,
+		);
+		ssp.extraDataColumns = ["`characters`.`gender`", `${botSql.isBotExpr} AS \`isBot\``];
+		botSql.joins.forEach((j) => ssp.joins.push(j));
+		const showBots = req.query.showBots === "1" || req.query.showBots === "true";
+		if (this.armory.config.playerbotsModule && this.armory.config.hidePlayerbots && !showBots && botSql.isBotExpr !== "0") {
+			ssp = ssp.where(`NOT ${botSql.isBotExpr}`);
+		}
 
 		if (this.armory.config.hideGameMasters) {
 			ssp.joins.push({

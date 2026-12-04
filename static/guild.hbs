@@ -44,6 +44,10 @@
 
 <br>
 
+{{#if playerbotsModule}}
+<div class="field"><label class="checkbox"><input type="checkbox" id="toggle-bots" {{#unless hidePlayerbots}}checked{{/unless}}> Show Playerbots</label></div>
+{{/if}}
+
 <table id="members" class="stripe hover row-border">
 	<thead>
 		<tr>
@@ -61,6 +65,7 @@
 <script type="application/javascript">
 	$(window).on("load", () => {
 		createGuildEmblem({{{ JSONstringify emblem }}}, $(".emblem-container .guild-emblem")[0]);
+                $("#toggle-bots").on("change", () => { dt.draw(); });
 
 		dt = $("#members").DataTable({
 			processing: true,
@@ -68,11 +73,12 @@
 			searchDelay: 800,
 			ajax: {
 				url: `{{websiteRoot}}/guild/{{{realm}}}/{{id}}/members`,
+                                data: d => { d.showBots = $("#toggle-bots").is(":checked") ? "1" : "0"; },
 			},
 			columnDefs: [
 				{
 					targets: 0,
-					render: (name) => `<a href="{{websiteRoot}}/character/{{realm}}/${name}">${name}</a>`,
+					render: (name, type, row) => `<a href="{{websiteRoot}}/character/{{realm}}/${name}">${name}</a>${row[7] ? ' <span class="tag is-warning is-light">Bot</span>' : ""}`,
 				},
 				{
 					targets: 1,

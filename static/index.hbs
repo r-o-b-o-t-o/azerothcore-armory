@@ -22,6 +22,10 @@
 
 <br>
 
+{{#if playerbotsModule}}
+<div class="field"><label class="checkbox"><input type="checkbox" id="toggle-bots" {{#unless hidePlayerbots}}checked{{/unless}}> Show Playerbots</label></div>
+{{/if}}
+
 <table id="results" class="stripe hover row-border">
 	<thead>
 		<tr>
@@ -40,7 +44,7 @@
 	$(window).on("load", () => {
 		let dt;
 
-		$("#select-realm").on("change", () => {
+		$("#select-realm, #toggle-bots").on("change", () => {
 			dt.draw();
 		});
 
@@ -52,12 +56,13 @@
 				url: `{{websiteRoot}}/search`,
 				data: d => {
 					d.realm = $("#select-realm").val();
+                                        d.showBots = $("#toggle-bots").is(":checked") ? "1" : "0";
 				},
 			},
 			columnDefs: [
 				{
 					targets: 0,
-					render: (name, type, row, meta) => `<a href="{{websiteRoot}}/character/${meta.settings.json.realm}/${name}">${name}</a>`,
+					render: (name, type, row, meta) => `<a href="{{websiteRoot}}/character/${meta.settings.json.realm}/${name}">${name}</a>${row[7] ? ' <span class="tag is-warning is-light">Bot</span>' : ""}`,
 				},
 				{
 					targets: 1,

@@ -1,3 +1,4 @@
+import * as mysql from "mysql2";
 export enum EFaction {
 	Horde = 0,
 	Alliance = 1,
@@ -59,5 +60,29 @@ export class Utils {
 			borderColor: obj.borderColor.toString().padStart(padLength, "0"),
 			background: obj.background.toString().padStart(padLength, "0"),
 		};
+	}
+
+	public static getBotSqlParts(enabled: boolean, authDb: string, botsDb: string, prefix: string) {
+		if (!enabled) {
+			return { joins: [], isBotExpr: "0" };
+		}
+		const joins: { table1: string; column1: string; table2: string; column2: string; database2: string; kind: "LEFT" }[] = [],
+			conds: string[] = [];
+		if (prefix && prefix.trim() !== "") {
+			joins.push({ table1: "characters", column1: "account", table2: "account", column2: "id", database2: authDb, kind: "LEFT" });
+			conds.push(`\`account\`.\`username\` LIKE ${mysql.escape(`${prefix.trim()}%`)}`);
+		}
+		if (botsDb && botsDb.trim() !== "") {
+			joins.push({
+				table1: "characters",
+				column1: "account",
+				table2: "playerbots_account_type",
+				column2: "account_id",
+				database2: botsDb.trim(),
+				kind: "LEFT",
+			});
+			conds.push("COALESCE(`playerbots_account_type`.`account_type`, 0) > 0");
+		}
+		return { joins, isBotExpr: conds.length > 0 ? `(${conds.join(" OR ")})` : "0" };
 	}
 }
