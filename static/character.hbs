@@ -1,12 +1,5 @@
 <link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/character.css">
 {{> icons }}
-<script type="application/javascript">
-	const aowow_tooltips = {
-		renamelinks: true,
-		colorlinks: true,
-	};
-</script>
-
 <script type="application/javascript" src="{{websiteRoot}}/js/viewer.min.js"></script>
 
 {{> character-header }}
@@ -453,8 +446,6 @@
 			onResize();
 		}, 500));
 
-		$("<script>")
-			.attr("src", "{{aowow}}/static/widgets/power.js")
-			.appendTo("body");
+		window.armoryRefreshTooltips?.();
 	});
 </script>

@@ -22,7 +22,7 @@
 
 <br>
 
-<table id="results" class="stripe hover row-border">
+<table id="results" class="character-table stripe hover row-border">
 	<thead>
 		<tr>
 			<th>Name</th>
@@ -37,6 +37,11 @@
 </table>
 
 <script type="application/javascript">
+	window.aowow_tooltips = {
+		renamelinks: false,
+		colorlinks: true,
+	};
+
 	$(window).on("load", () => {
 		let dt;
 
@@ -47,6 +52,7 @@
 		dt = $("#results").DataTable({
 			processing: true,
 			serverSide: true,
+			autoWidth: false,
 			searchDelay: 800,
 			ajax: {
 				url: `{{websiteRoot}}/search`,
@@ -65,13 +71,17 @@
 				},
 				{
 					searchable: false,
+					targets: 2,
+				},
+				{
+					searchable: false,
 					targets: 3,
-					render: data => `<img src="{{aowow}}/static/images/wow/icons/medium/class_${data}.jpg">`,
+					render: window.armoryRenderClassIcon,
 				},
 				{
 					searchable: false,
 					targets: 4,
-					render: data => `<img src="{{aowow}}/static/images/wow/icons/medium/race_${data}.jpg">`,
+					render: window.armoryRenderRaceIcon,
 				},
 				{
 					searchable: false,
@@ -79,6 +89,9 @@
 					render: online => online ? "🟢" : "🔴",
 				},
 			],
+			drawCallback: function () {
+				window.armoryRefreshTooltips();
+			},
 			responsive: {
 				details: true,
 			},

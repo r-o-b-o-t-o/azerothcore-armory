@@ -7,6 +7,79 @@
 	vertical-align: middle !important;
 }
 
+table.character-table thead th,
+table.character-table tbody td {
+	text-align: center !important;
+	vertical-align: middle !important;
+	box-sizing: border-box !important;
+}
+
+table.character-table thead th,
+table.character-table thead td {
+	padding-left: 12px !important;
+	padding-right: 12px !important;
+}
+
+#results_wrapper {
+	width: 60em;
+	max-width: 100%;
+	margin: 0 auto;
+}
+
+#members_wrapper {
+	width: 48em;
+	max-width: 100%;
+	margin: 0 auto;
+}
+
+#results.character-table th:nth-child(1),
+#results.character-table tbody > tr:not(.child) > td:nth-child(1) {
+	width: 12.7em !important;
+}
+
+#results.character-table th:nth-child(2),
+#results.character-table tbody > tr:not(.child) > td:nth-child(2) {
+	width: 24em !important;
+}
+
+#results.character-table th:nth-child(3),
+#results.character-table tbody > tr:not(.child) > td:nth-child(3),
+#results.character-table th:nth-child(4),
+#results.character-table tbody > tr:not(.child) > td:nth-child(4),
+#results.character-table th:nth-child(5),
+#results.character-table tbody > tr:not(.child) > td:nth-child(5) {
+	width: 4.5em !important;
+}
+
+#results.character-table th:nth-child(6),
+#results.character-table tbody > tr:not(.child) > td:nth-child(6) {
+	width: 5em !important;
+}
+
+#members.character-table th:nth-child(1),
+#members.character-table tbody > tr:not(.child) > td:nth-child(1) {
+	width: 12.7em !important;
+}
+
+#members.character-table th:nth-child(2),
+#members.character-table tbody > tr:not(.child) > td:nth-child(2) {
+	width: 12.7em !important;
+}
+
+#members.character-table th:nth-child(3),
+#members.character-table tbody > tr:not(.child) > td:nth-child(3),
+#members.character-table th:nth-child(4),
+#members.character-table tbody > tr:not(.child) > td:nth-child(4),
+#members.character-table th:nth-child(5),
+#members.character-table tbody > tr:not(.child) > td:nth-child(5) {
+	width: 4.5em !important;
+}
+
+#members.character-table th:nth-child(6),
+#members.character-table tbody > tr:not(.child) > td:nth-child(6) {
+	width: 5em !important;
+}
+
 .dataTables_wrapper .dataTables_info,
 .dataTables_wrapper .dataTables_filter,
 .dataTables_wrapper .dataTables_length {

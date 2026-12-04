@@ -1,9 +1,5 @@
 <link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/character-talents.css">
 {{> icons }}
-<script type="application/javascript">
-	const aowow_tooltips = { "renamelinks": true, };
-</script>
-
 {{> character-header }}
 
 <div id="talent-template" class="iconmedium icontalent empty">
@@ -229,9 +225,7 @@
 				$("#link-spec-1").click();
 			}
 
-			$("<script>")
-				.attr("src", "{{aowow}}/static/widgets/power.js")
-				.appendTo("body");
+			window.armoryRefreshTooltips?.();
 		}
 		main();
 	});

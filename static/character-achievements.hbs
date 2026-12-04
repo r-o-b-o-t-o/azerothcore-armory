@@ -9,7 +9,6 @@
 	}
 </style>
 {{> icons }}
-<script type="application/javascript" src="{{aowow}}/static/widgets/power.js"></script>
 
 {{> character-header }}
 
@@ -135,6 +134,8 @@
 			for (const achievement of categoryAchievements) {
 				makeAchievement(achievement);
 			}
+
+			window.armoryRefreshTooltips?.();
 		}
 
 		function closeCategory() {
@@ -166,6 +167,8 @@
 			}
 
 			$(".summary").show();
+
+			window.armoryRefreshTooltips?.();
 		}
 
 		function makeProgressBarRow(barsData) {
