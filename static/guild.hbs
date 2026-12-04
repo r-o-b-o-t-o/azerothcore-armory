@@ -22,10 +22,14 @@
 		<div class="char-name title is-size-3">&lt;{{name}}&gt;</div>
 		<div class="is-size-5">
 			<div>
-				Guild Master: <a href="{{websiteRoot}}/character/{{realm}}/{{leader}}">{{leader}}</a>
+				Guild Master: <a href="{{websiteRoot}}/character/{{realm}}/{{leader}}">{{leader}}</a>{{#if leaderIsBot}} <span class="tag is-warning is-light">Bot</span>{{/if}}
 			</div>
 			<div>
+				{{#if hasBots}}
+				{{membersCount}} members ({{membersCountExcludingBots}} excluding bots)
+				{{else}}
 				{{membersCount}} members
+				{{/if}}
 			</div>
 			{{#eq faction 1}}
 			<div class="faction">
@@ -44,7 +48,7 @@
 
 <br>
 
-{{#if playerbotsModule}}
+{{#if showBotToggle}}
 <div class="field"><label class="checkbox"><input type="checkbox" id="toggle-bots" {{#unless hidePlayerbots}}checked{{/unless}}> Show Playerbots</label></div>
 {{/if}}
 
@@ -64,8 +68,9 @@
 
 <script type="application/javascript">
 	$(window).on("load", () => {
+		let dt;
 		createGuildEmblem({{{ JSONstringify emblem }}}, $(".emblem-container .guild-emblem")[0]);
-                $("#toggle-bots").on("change", () => { dt.draw(); });
+		$("#toggle-bots").on("change", () => { dt.draw(); });
 
 		dt = $("#members").DataTable({
 			processing: true,
@@ -73,12 +78,12 @@
 			searchDelay: 800,
 			ajax: {
 				url: `{{websiteRoot}}/guild/{{{realm}}}/{{id}}/members`,
-                                data: d => { d.showBots = $("#toggle-bots").is(":checked") ? "1" : "0"; },
+				data: d => { d.showBots = $("#toggle-bots").is(":checked") ? "1" : "0"; },
 			},
 			columnDefs: [
 				{
 					targets: 0,
-					render: (name, type, row) => `<a href="{{websiteRoot}}/character/{{realm}}/${name}">${name}</a>${row[7] ? ' <span class="tag is-warning is-light">Bot</span>' : ""}`,
+					render: (name, type, row) => `<a href="{{websiteRoot}}/character/{{realm}}/${name}">${name}</a>${row[row.length - 1] ? ' <span class="tag is-warning is-light">Bot</span>' : ""}`,
 				},
 				{
 					targets: 1,

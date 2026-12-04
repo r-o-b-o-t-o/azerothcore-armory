@@ -351,8 +351,11 @@ export class CharacterController {
 			this.armory.config.playerbotAccountPrefix,
 		);
 		const botJoins = botSql.joins
-			.map((j) => `LEFT JOIN \`${j.database2}\`.\`${j.table2}\` ON \`${j.table2}\`.\`${j.column2}\` = \`${j.table1}\`.\`${j.column1}\``)
-			.join(" ");
+			.map((j) => {
+				const db2 = j.database2 ? `\`${j.database2}\`.` : "";
+				return `LEFT JOIN ${db2}\`${j.table2}\` ON ${db2}\`${j.table2}\`.\`${j.column2}\` = \`${j.table1}\`.\`${j.column1}\``;
+			})
+			.join("\n");
 		const [rows] = await this.armory.getCharactersDb(realm.name).query({
 			sql: `
 				SELECT \`characters\`.\`guid\`, \`characters\`.\`name\`, \`race\`, \`class\`, \`gender\`, \`level\`, \`skin\`, \`face\`, \`hairStyle\`, \`hairColor\`, \`facialStyle\`, \`playerFlags\`, \`characters\`.\`online\`, \`guild\`.\`name\` AS \`guild\`, ${botSql.isBotExpr} AS \`isBot\`
@@ -360,7 +363,7 @@ export class CharacterController {
 				LEFT JOIN \`guild_member\` ON \`guild_member\`.\`guid\` = \`characters\`.\`guid\`
 				LEFT JOIN \`guild\` ON \`guild\`.\`guildid\` = \`guild_member\`.\`guildid\`
 				LEFT JOIN \`${realm.authDatabase}\`.\`account_access\` ON \`account_access\`.\`id\` = \`characters\`.\`account\` AND \`account_access\`.\`RealmID\` IN (-1, ${realm.realmId}) AND \`account_access\`.\`gmlevel\` > 0
-                                ${botJoins}
+				${botJoins}
 				WHERE
 					${where}
 					AND (\`account_access\`.\`id\` IS NULL OR ? = 0)

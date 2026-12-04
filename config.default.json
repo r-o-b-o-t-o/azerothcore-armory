@@ -11,7 +11,7 @@
 	"hideGameMasters": true,
 	"playerbotsModule": false,
 	"hidePlayerbots": true,
-	"playerbotAccountPrefix": "RNDBOT",
+	"playerbotAccountPrefix": "rndbot",
 	"transmogModule": false,
 	"useZamCdn": false,
 	"realms": [

@@ -12,10 +12,15 @@ export class IndexController {
 	}
 
 	public async index(req: express.Request, res: express.Response): Promise<void> {
+		const showBotToggle =
+			this.armory.config.playerbotsModule &&
+			this.armory.config.realms.some((realm) =>
+				Utils.isBotDetectionConfigured(this.armory.config.playerbotAccountPrefix, realm.playerbotsDatabase),
+			);
 		res.render("index.hbs", {
 			title: "Armory",
 			realms: this.armory.config.realms.map((r) => r.name),
-			playerbotsModule: this.armory.config.playerbotsModule,
+			showBotToggle,
 			hidePlayerbots: this.armory.config.hidePlayerbots,
 		});
 	}
@@ -43,19 +48,7 @@ export class IndexController {
 			{ table1: "guild_member", column1: "guildid", table2: "guild", column2: "guildid", kind: "LEFT" },
 		];
 		ssp.extraDataColumns = ["`characters`.`gender`"];
-
-		const botSql = Utils.getBotSqlParts(
-			this.armory.config.playerbotsModule,
-			realm.authDatabase,
-			realm.playerbotsDatabase,
-			this.armory.config.playerbotAccountPrefix,
-		);
-		ssp.extraDataColumns = ["`characters`.`gender`", `${botSql.isBotExpr} AS \`isBot\``];
-		botSql.joins.forEach((j) => ssp.joins.push(j));
-		const showBots = req.query.showBots === "1" || req.query.showBots === "true";
-		if (this.armory.config.playerbotsModule && this.armory.config.hidePlayerbots && !showBots && botSql.isBotExpr !== "0") {
-			ssp = ssp.where(`NOT ${botSql.isBotExpr}`);
-		}
+		Utils.applyBotFilter(ssp, this.armory.config, realm, req.query.showBots);
 
 		if (this.armory.config.hideGameMasters) {
 			ssp.joins.push({
