@@ -9,15 +9,18 @@ import { engine as handlebarsEngine } from "express-handlebars";
 
 import { Config, IRealmConfig } from "./Config";
 import { DbcManager } from "./data/DbcReader";
+import { ProfessionData } from "./data/Professions";
 import { CharacterCustomization } from "./data/CharacterCustomization";
 import { IndexController } from "./controllers/IndexController";
 import { CharacterController } from "./controllers/CharacterController";
 import { GuildController } from "./controllers/GuildController";
 import { ArenaController } from "./controllers/ArenaController";
+import { RecipeController } from "./controllers/RecipeController";
 
 export class Armory {
 	public characterCustomization: CharacterCustomization;
 	public dbc: DbcManager;
+	public professions: ProfessionData;
 	public config: Config;
 	public worldDb: Pool;
 	public logger: winston.Logger;
@@ -29,6 +32,7 @@ export class Armory {
 
 	public constructor() {
 		this.dbc = new DbcManager();
+		this.professions = new ProfessionData(this.dbc);
 		this.characterCustomization = new CharacterCustomization();
 		this.charsDbs = {};
 		this.logger = winston.createLogger({
@@ -146,6 +150,10 @@ export class Armory {
 		app.get("/", this.wrapRoute(indexController.index.bind(indexController)));
 		app.get("/search", this.wrapRoute(indexController.search.bind(indexController)));
 
+		const recipeController = new RecipeController(this);
+		app.get("/recipes", this.wrapRoute(recipeController.index.bind(recipeController)));
+		app.get("/recipes/search", this.wrapRoute(recipeController.search.bind(recipeController)));
+
 		const charsController = new CharacterController(this);
 		await charsController.load();
 		app.get("/character/:realm/:name", this.wrapRoute(charsController.character.bind(charsController)));
@@ -153,6 +161,7 @@ export class Armory {
 		app.get("/character/:realm/:name/achievements", this.wrapRoute(charsController.achievements.bind(charsController)));
 		app.get("/character/:realm/:character/achievements/data", this.wrapRoute(charsController.achievementsData.bind(charsController)));
 		app.get("/character/:realm/:name/pvp", this.wrapRoute(charsController.pvp.bind(charsController)));
+		app.get("/character/:realm/:name/professions", this.wrapRoute(charsController.professions.bind(charsController)));
 
 		const guildsController = new GuildController(this);
 		app.get("/guild/:realm/:name", this.wrapRoute(guildsController.guild.bind(guildsController)));

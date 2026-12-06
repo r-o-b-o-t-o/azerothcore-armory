@@ -1,0 +1,151 @@
+ID,CategoryID,DisplayName_lang[0],SpellIconID
+6,7,Frost,188
+8,7,Fire,183
+26,7,Arms,514
+38,7,Combat,243
+39,7,Subtlety,250
+43,6,Swords,1
+44,6,Axes,1
+45,6,Bows,1
+46,6,Guns,1
+50,7,Beast Mastery,255
+51,7,Survival,257
+54,6,Maces,1
+55,6,Two-Handed Swords,1
+56,7,Holy,70
+78,7,Shadow Magic,234
+95,6,Defense,1
+98,10,Language: Common,1
+101,9,Dwarven Racial,1
+109,10,Language: Orcish,1
+111,10,Language: Dwarven,1
+113,10,Language: Darnassian,1
+115,10,Language: Taurahe,1
+118,6,Dual Wield,1
+124,9,Tauren Racial,1
+125,9,Orc Racial,1
+126,9,Night Elf Racial,1
+129,9,First Aid,504
+134,7,Feral Combat,107
+136,6,Staves,1
+137,10,Language: Thalassian,1
+138,10,Language: Draconic,1
+139,10,Language: Demon Tongue,1
+140,10,Language: Titan,1
+141,10,Language: Old Tongue,1
+142,9,Survival,1
+148,9,Horse Riding,1
+149,9,Wolf Riding,1
+150,9,Tiger Riding,1
+152,9,Ram Riding,1
+155,9,Swimming,1
+160,6,Two-Handed Maces,1
+162,6,Unarmed,1
+163,7,Marksmanship,126
+164,11,Blacksmithing,335
+165,11,Leatherworking,346
+171,11,Alchemy,339
+172,6,Two-Handed Axes,1
+173,6,Daggers,1
+176,6,Thrown,1
+182,11,Herbalism,345
+183,12,GENERIC (DND),1
+184,7,Retribution,555
+185,9,Cooking,1467
+186,11,Mining,2418
+188,7,Pet - Imp,1
+189,7,Pet - Felhunter,1
+197,11,Tailoring,341
+202,11,Engineering,333
+203,7,Pet - Spider,1
+204,7,Pet - Voidwalker,1
+205,7,Pet - Succubus,1
+206,7,Pet - Infernal,1
+207,7,Pet - Doomguard,1
+208,7,Pet - Wolf,1
+209,7,Pet - Cat,1
+210,7,Pet - Bear,1
+211,7,Pet - Boar,1
+212,7,Pet - Crocolisk,1
+213,7,Pet - Carrion Bird,1
+214,7,Pet - Crab,1
+215,7,Pet - Gorilla,1
+217,7,Pet - Raptor,1
+218,7,Pet - Tallstrider,1
+220,9,Racial - Undead,1
+226,6,Crossbows,1
+228,6,Wands,1
+229,6,Polearms,1
+236,7,Pet - Scorpid,1
+237,7,Arcane,125
+251,7,Pet - Turtle,1
+253,7,Assassination,514
+256,7,Fury,561
+257,7,Protection,276
+267,7,Protection,291
+270,7,Pet - Generic Hunter,1
+293,8,Plate Mail,1
+313,10,Language: Gnomish,1
+315,10,Language: Troll,1
+333,11,Enchanting,578
+354,7,Demonology,90
+355,7,Affliction,88
+356,9,Fishing,580
+373,7,Enhancement,19
+374,7,Restoration,13
+375,7,Elemental Combat,62
+393,11,Skinning,1
+413,8,Mail,1
+414,8,Leather,1
+415,8,Cloth,1
+433,8,Shield,1
+473,6,Fist Weapons,1
+533,9,Raptor Riding,1
+553,9,Mechanostrider Piloting,1
+554,9,Undead Horsemanship,1
+573,7,Restoration,962
+574,7,Balance,225
+593,7,Destruction,547
+594,7,Holy,70
+613,7,Discipline,685
+633,7,Lockpicking,1
+653,7,Pet - Bat,1
+654,7,Pet - Hyena,1
+655,7,Pet - Bird of Prey,1
+656,7,Pet - Wind Serpent,1
+673,10,Language: Gutterspeak,1
+713,9,Kodo Riding,317
+733,9,Racial - Troll,0
+753,9,Racial - Gnome,0
+754,9,Racial - Human,0
+755,11,Jewelcrafting,1768
+756,9,Blood Elf Racial,0
+758,-1,Pet - Event - Remote Control,0
+759,10,Language: Draenei,0
+760,9,Draenei Racial,0
+761,7,Pet - Felguard,0
+762,9,Riding,255
+763,7,Pet - Dragonhawk,1530
+764,7,Pet - Nether Ray,1577
+765,7,Pet - Sporebat,2033
+766,7,Pet - Warp Stalker,1952
+767,7,Pet - Ravager,1585
+768,7,Pet - Serpent,2167
+769,7,Internal,1775
+770,7,Blood,2636
+771,7,Frost,2632
+772,7,Unholy,2633
+773,11,Inscription,3267
+775,7,Pet - Moth,0
+776,7,Runeforging,2727
+777,7,Mounts,2224
+778,7,Companions,0
+780,7,Pet - Exotic Chimaera,0
+781,7,Pet - Exotic Devlisaur,0
+782,7,Pet - Ghoul,221
+783,7,Pet - Exotic Silithid,0
+784,7,Pet - Exotic Worm,0
+785,7,Pet- Wasp,0
+786,7,Pet - Exotic Rhino,0
+787,7,Pet - Exotic Core Hound,0
+788,5,Pet - Exotic Spirit Beast,0

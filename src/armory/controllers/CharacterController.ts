@@ -5,6 +5,7 @@ import { Armory } from "../Armory";
 import { IRealmConfig } from "../Config";
 import { IEmblem, Utils } from "../Utils";
 import { IAchievement as IAchievementDbc } from "../data/DbcReader";
+import { getRecipeDifficulty, IRecipe, RecipeDifficulty, RecipeDifficultyLabels } from "../data/Professions";
 
 interface ICharacterData {
 	guid: number;
@@ -55,6 +56,23 @@ interface IAchievement {
 	description: string;
 	points: number;
 	icon: string;
+}
+
+interface ICharacterSkill {
+	id: number;
+	spellId: number | null;
+	name: string;
+	icon: string;
+	value: number;
+	max: number;
+	learned: boolean;
+}
+
+interface ICharacterProfession extends ICharacterSkill {
+	specializations: { spellId: number; name: string; icon: string }[];
+	isPrimary: boolean;
+	learnedCount: number;
+	recipes: (IRecipe & { learned: boolean; difficulty: RecipeDifficulty; difficultyLabel: string })[];
 }
 
 interface IArenaTeam {
@@ -180,6 +198,8 @@ export class CharacterController {
 		for await (const achievement of this.armory.dbc.achievement()) {
 			this.achievementById[achievement.id] = achievement;
 		}
+
+		await this.armory.professions.load();
 	}
 
 	public async character(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
@@ -327,6 +347,46 @@ export class CharacterController {
 		});
 	}
 
+	public async professions(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
+		const realmName = req.params.realm;
+		const charName = req.params.name;
+
+		const realm = this.armory.getRealm(realmName);
+		if (realm === undefined) {
+			// Could not find realm
+			return next(404);
+		}
+
+		const charData = await this.getCharacterData(realm, charName);
+		if (charData === null) {
+			// Could not find character
+			return next(404);
+		}
+
+		const skillData = await this.getCharacterSkillsAndProfessions(realm.name, charData);
+		const recipesByProfession: { [id: number]: unknown[] } = {};
+		for (const prof of skillData.professions) {
+			if (prof.recipes.length > 0) {
+				recipesByProfession[prof.id] = prof.recipes.map((r) => [
+					r.spellId,
+					r.createdItemId,
+					r.name,
+					r.icon,
+					r.minSkillLineRank,
+					r.learned ? 1 : 0,
+					r.difficulty,
+					r.difficultyLabel,
+				]);
+			}
+		}
+		res.render("character-professions.hbs", {
+			title: `Armory - ${charData.name} - Professions`,
+			...this.makeSharedDataObject(realm, charData),
+			...skillData,
+			recipesByProfessionJson: JSON.stringify(recipesByProfession).replace(/</g, "\\u003c"),
+		});
+	}
+
 	private makeSharedDataObject(realm: IRealmConfig, charData: ICharacterData) {
 		return {
 			realm: realm.name,
@@ -418,6 +478,229 @@ export class CharacterController {
 		});
 
 		return (rows as RowDataPacket[]).map((row) => this.mountBySpellId[row.spell]).filter((m) => m !== undefined);
+	}
+
+	private async getCharacterSkillsAndProfessions(
+		realm: string,
+		charData: ICharacterData,
+	): Promise<{ professions: ICharacterProfession[]; weaponSkills: ICharacterSkill[]; languages: ICharacterSkill[] }> {
+		const skillIds = this.armory.professions.getProfessionSkillIds();
+		if (skillIds.length === 0) {
+			return { professions: [], weaponSkills: [], languages: [] };
+		}
+
+		const db = this.armory.getCharactersDb(realm);
+		const [skillRows] = await db.query({
+			sql: "SELECT skill, value, max FROM character_skills WHERE guid = ? AND skill IN (?)",
+			values: [charData.guid, skillIds],
+			timeout: this.armory.config.dbQueryTimeout,
+		});
+
+		const [spellRows] = await db.query({
+			sql: "SELECT spell FROM character_spell WHERE guid = ?",
+			values: [charData.guid],
+			timeout: this.armory.config.dbQueryTimeout,
+		});
+		const learnedSpells = new Set<number>((spellRows as RowDataPacket[]).map((r) => r.spell));
+		const [rewardedQuestRows] = await db.query({
+			sql: "SELECT quest FROM character_queststatus_rewarded WHERE guid = ? AND quest IN (12889, 13843)",
+			values: [charData.guid],
+			timeout: this.armory.config.dbQueryTimeout,
+		});
+		for (const q of rewardedQuestRows as RowDataPacket[]) {
+			if (q.quest === 12889 || q.quest === 13843) {
+				learnedSpells.add(55252);
+			}
+		}
+
+		const professionSpecializations: { [skillId: number]: { spellId: number; name: string; icon: string }[] } = {
+			164: [
+				{ spellId: 9787, name: "Weaponsmith", icon: "inv_sword_25" },
+				{ spellId: 9788, name: "Armorsmith", icon: "inv_chest_plate04" },
+				{ spellId: 17039, name: "Master Swordsmith", icon: "inv_sword_41" },
+				{ spellId: 17040, name: "Master Hammersmith", icon: "inv_hammer_23" },
+				{ spellId: 17041, name: "Master Axesmith", icon: "inv_axe_05" },
+			],
+			165: [
+				{ spellId: 10656, name: "Dragonscale Leatherworking", icon: "inv_misc_monsterscales_03" },
+				{ spellId: 10658, name: "Elemental Leatherworking", icon: "spell_fire_volcano" },
+				{ spellId: 10660, name: "Tribal Leatherworking", icon: "spell_nature_nullward" },
+			],
+			171: [
+				{ spellId: 28672, name: "Transmutation Master", icon: "inv_relics_totemoflife" },
+				{ spellId: 28675, name: "Potion Master", icon: "inv_relics_totemoflife" },
+				{ spellId: 28677, name: "Elixir Master", icon: "inv_relics_totemoflife" },
+			],
+			197: [
+				{ spellId: 26797, name: "Spellfire Tailoring", icon: "spell_holy_blessingofprotection" },
+				{ spellId: 26798, name: "Mooncloth Tailoring", icon: "inv_fabric_moonrag_01" },
+				{ spellId: 26801, name: "Shadoweave Tailoring", icon: "inv_fabric_felrag" },
+			],
+			762: [{ spellId: 54197, name: "Cold Weather Flying", icon: "spell_frost_arcticwinds" }],
+			202: [
+				{ spellId: 20219, name: "Gnomish Engineer", icon: "inv_gizmo_02" },
+				{ spellId: 20222, name: "Goblin Engineer", icon: "spell_fire_selfdestruct" },
+			],
+		};
+		const skillRankSpells: { [skillId: number]: number[] } = {
+			129: [],
+			164: [],
+			165: [],
+			171: [],
+			182: [],
+			185: [],
+			186: [],
+			197: [],
+			202: [],
+			333: [],
+			356: [],
+			393: [],
+			755: [],
+			762: [34091, 34090, 33391, 33388],
+			773: [],
+		};
+		const ridingRankIcons: { [spellId: number]: string } = {
+			33388: "spell_nature_swiftness",
+			33391: "spell_nature_swiftness",
+			34090: "spell_nature_swiftness",
+			34091: "spell_nature_swiftness",
+		};
+		const skillBaseSpells: { [skillId: number]: number } = {
+			43: 201,
+			44: 196,
+			45: 264,
+			46: 266,
+			54: 198,
+			55: 202,
+			95: 5009,
+			98: 668,
+			109: 669,
+			111: 672,
+			113: 671,
+			115: 670,
+			129: 3273,
+			136: 227,
+			160: 199,
+			162: 203,
+			164: 2018,
+			165: 2108,
+			171: 2259,
+			172: 197,
+			173: 1180,
+			176: 2567,
+			182: 2366,
+			185: 2550,
+			186: 2575,
+			197: 3908,
+			202: 4036,
+			226: 5011,
+			228: 5009,
+			229: 200,
+			313: 7340,
+			315: 7341,
+			333: 7411,
+			356: 7620,
+			393: 8613,
+			473: 15590,
+			673: 17737,
+			755: 25229,
+			759: 28879,
+			760: 28880,
+			762: 33388,
+			773: 45357,
+		};
+		const professions: ICharacterProfession[] = [];
+		const weaponSkills: ICharacterSkill[] = [];
+		const languages: ICharacterSkill[] = [];
+		const learnedWeaponSkillIds = new Set<number>();
+
+		for (const row of skillRows as RowDataPacket[]) {
+			const skill = this.armory.professions.getProfession(row.skill);
+			if (skill === undefined) continue;
+
+			if (skill.isWeaponSkill) {
+				learnedWeaponSkillIds.add(skill.id);
+				weaponSkills.push({
+					id: skill.id,
+					spellId: skillBaseSpells[skill.id] ?? null,
+					name: skill.name,
+					icon: skill.icon,
+					value: row.value,
+					max: row.max,
+					learned: true,
+				});
+			} else if (skill.isLanguage) {
+				languages.push({
+					id: skill.id,
+					spellId: skillBaseSpells[skill.id] ?? null,
+					name: skill.name,
+					icon: skill.icon,
+					value: row.value,
+					max: row.max,
+					learned: true,
+				});
+			} else {
+				const allianceOnlySpells = new Set<number>([60867, 62044, 62045, 62049, 62050, 62051]);
+				const hordeOnlySpells = new Set<number>([60866, 66034, 66035, 66036, 66037, 66038]);
+				const isHorde = [2, 5, 6, 8, 10].includes(charData.race);
+				const factionBit = isHorde ? 2 : 1;
+				const recipes: (IRecipe & { learned: boolean; difficulty: RecipeDifficulty; difficultyLabel: string })[] = [];
+				for (const recipe of this.armory.professions.getRecipesForProfession(skill.id)) {
+					if (recipe.reqSpellId > 0 && !learnedSpells.has(recipe.reqSpellId)) {
+						continue;
+					}
+					const learned = learnedSpells.has(recipe.spellId) || (recipe.acquireMethod === 1 && row.value >= recipe.minSkillLineRank);
+					if (
+						!learned &&
+						((isHorde && allianceOnlySpells.has(recipe.spellId)) ||
+							(!isHorde && hordeOnlySpells.has(recipe.spellId)) ||
+							(recipe.factionMask !== 3 && (recipe.factionMask & factionBit) === 0))
+					) {
+						continue;
+					}
+					const difficulty = getRecipeDifficulty(row.value, recipe);
+					recipes.push({ ...recipe, learned, difficulty, difficultyLabel: RecipeDifficultyLabels[difficulty] });
+				}
+				const learnedCount = recipes.filter((r) => r.learned).length;
+				const specs = professionSpecializations[skill.id] ?? [];
+				const specializations = specs.filter((sp) => learnedSpells.has(sp.spellId));
+				const resolvedSpellId = (skillRankSpells[skill.id] ?? []).find((id) => learnedSpells.has(id)) ?? skillBaseSpells[skill.id] ?? null;
+				const resolvedIcon = (skill.id === 762 && resolvedSpellId !== null && ridingRankIcons[resolvedSpellId]) || skill.icon;
+				professions.push({
+					id: skill.id,
+					spellId: resolvedSpellId,
+					name: skill.name,
+					icon: resolvedIcon,
+					specializations,
+					isPrimary: skill.isPrimary,
+					value: row.value,
+					max: row.max,
+					learned: true,
+					learnedCount,
+					recipes,
+				});
+			}
+		}
+
+		const maxWeaponSkill = charData.level * 5;
+		for (const ws of this.armory.professions.getWeaponSkills()) {
+			if (!learnedWeaponSkillIds.has(ws.id) && this.armory.professions.canRaceClassLearnSkill(ws.id, charData.race, charData.class)) {
+				weaponSkills.push({
+					id: ws.id,
+					spellId: skillBaseSpells[ws.id] ?? null,
+					name: ws.name,
+					icon: ws.icon,
+					value: 0,
+					max: maxWeaponSkill,
+					learned: false,
+				});
+			}
+		}
+
+		professions.sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.name.localeCompare(b.name));
+		weaponSkills.sort((a, b) => Number(b.learned) - Number(a.learned) || a.name.localeCompare(b.name));
+		languages.sort((a, b) => a.name.localeCompare(b.name));
+		return { professions, weaponSkills, languages };
 	}
 
 	private async getModelViewerItems(equipmentData: IEquipmentData[], charClass: number, transmogOut?: number[][]): Promise<number[][]> {

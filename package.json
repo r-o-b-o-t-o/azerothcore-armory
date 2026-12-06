@@ -11,7 +11,8 @@
 		"lint": "eslint src/",
 		"prettier": "prettier . -w",
 		"fetchdata": "node build/tools/fetchdata.js",
-		"cleardata": "rimraf data/bone data/meta data/mo3 data/textures"
+		"cleardata": "rimraf data/bone data/meta data/mo3 data/textures",
+		"exportdbc": "node build/tools/exportdbc.js"
 	},
 	"author": "https://github.com/r-o-b-o-t-o",
 	"homepage": "https://github.com/r-o-b-o-t-o/azerothcore-armory",

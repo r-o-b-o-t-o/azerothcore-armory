@@ -119,6 +119,7 @@ I also noticed that such a tool was frequently requested in the AzerothCore Disc
 3. Configure the application: copy `config.default.json` to `config.json` or `.env.example` to `.env` and edit the resulting file.  
 	See the [Configuration Reference](#configuration-reference) below for a description of all values.
 4. Download the model viewer's data from the [Releases](https://github.com/r-o-b-o-t-o/azerothcore-armory/releases) page and extract it to the `data/` directory.
+5. *(Optional)* The repository already includes `SkillLine_3.3.5_12340.csv`, `SkillLineAbility_3.3.5_12340.csv`, and `SkillRaceClassInfo_3.3.5_12340.csv` in the `data/` directory for the professions and recipe search pages. You can also regenerate them from your 3.3.5a client/server `.dbc` files after `npm run build` using `npm run exportdbc -- <path-to-dbc-folder>`.
 
 ### Configuration Reference
 
@@ -258,6 +259,7 @@ This repository is used in production over at [ChromieCraft](https://www.chromie
 	- [X] Talent trees, including glyphs and dual spec support
 	- [X] Achievements
 	- [X] PvP statistics, including arena teams
+	- [X] Professions and learned recipes, with live filtering
 	- [ ] Statistics (from the achievements panel in-game)
 	- [ ] Reputations
 	- [ ] Stats (from the character sheet, i.e. health, mana, etc)
@@ -269,6 +271,7 @@ This repository is used in production over at [ChromieCraft](https://www.chromie
 - [ ] PvE ladder
 - [ ] PvP ladder
 - [X] Arena ladder
+- [X] Realm-wide recipe search by crafter
 - [ ] Achievements ladder
 
 See the [open issues](https://github.com/r-o-b-o-t-o/azerothcore-armory/issues) for a list of suggested features and known issues.

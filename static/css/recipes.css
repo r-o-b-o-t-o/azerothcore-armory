@@ -1,0 +1,45 @@
+#recipe-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+	align-items: center;
+	margin-bottom: 0.5rem;
+}
+
+#select-profession-container {
+	display: flex;
+}
+
+#select-profession-container .profession-label {
+	align-self: center;
+	margin-right: 4px;
+}
+
+.recipe-search-help {
+	margin-bottom: 1.5rem;
+	color: #b5b5b5;
+	font-size: 0.85rem;
+}
+
+.recipe-icon,
+.profession-icon {
+	width: 24px;
+	height: 24px;
+	border: 1px solid #555555;
+	border-radius: 3px;
+	vertical-align: middle;
+}
+
+.created-item-link {
+	margin-left: 0.35rem;
+	color: #9fd3ff;
+	font-size: 0.8rem;
+}
+
+.dataTable td:first-child {
+	text-align: left !important;
+}
+
+.dataTable td:nth-child(2) {
+	text-align: left !important;
+}

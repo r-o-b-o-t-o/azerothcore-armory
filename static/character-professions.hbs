@@ -1,0 +1,230 @@
+<link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/character-professions.css">
+<script type="application/javascript">
+    const aowow_tooltips = { renamelinks: false, colorlinks: true };
+</script>
+<script type="application/javascript" src="{{aowow}}/static/widgets/power.js"></script>
+
+{{> character-header }}
+
+{{#if professions.length}}
+<h2 class="title is-size-4 skills-section-title">Professions &amp; Secondary Skills</h2>
+<div class="profession-search">
+    <div class="field">
+        <div class="control">
+            <input id="recipe-search" class="input is-dark" type="search" placeholder="Filter recipes across all professions..." autocomplete="off">
+        </div>
+    </div>
+    <label class="checkbox skill-toggle-label">
+        <input id="toggle-unlearned-recipes" type="checkbox">
+        Show unlearned recipes
+    </label>
+    <p class="recipe-search-help">
+        Click a crafting profession to expand recipes. Showing <span id="recipe-count">0</span> of <span id="recipe-total">0</span> recipes.
+    </p>
+</div>
+
+<table class="table is-fullwidth professions-overview-table">
+    <thead>
+        <tr>
+            <th class="profession-toggle-column"></th>
+            <th>Profession</th>
+            <th class="profession-category-column">Type</th>
+            <th class="profession-skill-column">Skill</th>
+            <th class="profession-count-column">Recipes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each professions}}
+        <tr class="profession-summary-row {{#unless recipes.length}}is-non-expandable{{/unless}}" data-profession-id="{{id}}" {{#if recipes.length}}tabindex="0" role="button" aria-expanded="false"{{/if}}>
+            <td class="profession-toggle-cell">{{#if recipes.length}}<span class="profession-arrow">&#9654;</span>{{else}}&mdash;{{/if}}</td>
+            <td class="profession-name-cell">
+                {{#if spellId}}<a class="profession-main-link" href="{{../aowow}}/?spell={{spellId}}" data-wowhead="spell={{spellId}}" onclick="event.stopPropagation()"><img class="profession-icon" src="{{../aowow}}/static/images/wow/icons/medium/{{icon}}.jpg" alt="{{name}}"><span class="profession-name">{{name}}</span></a>{{else}}<img class="profession-icon" src="{{../aowow}}/static/images/wow/icons/medium/{{icon}}.jpg" alt="{{name}}"><span class="profession-name">{{name}}</span>{{/if}}{{#each specializations}}<a class="profession-spec-link" href="{{../../aowow}}/?spell={{spellId}}" data-wowhead="spell={{spellId}}" onclick="event.stopPropagation()"><img class="profession-icon" src="{{../../aowow}}/static/images/wow/icons/medium/{{icon}}.jpg" alt="{{name}}"><span class="profession-name">{{name}}</span></a>{{/each}}
+            </td>
+            <td class="profession-category-cell">{{#if isPrimary}}Primary{{else}}Secondary{{/if}}</td>
+            <td class="profession-skill-cell">
+                <div class="profession-skill-bar-wrapper">
+                    <progress class="progress is-warning" value="{{value}}" max="{{max}}"></progress>
+                    <span class="profession-skill-text">{{value}} / {{max}}</span>
+                </div>
+            </td>
+            <td class="profession-count-cell">{{#if recipes.length}}{{learnedCount}} / {{recipes.length}}{{else}}&mdash;{{/if}}</td>
+        </tr>
+        {{#if recipes.length}}
+        <tr class="profession-details-row is-hidden" data-profession-id="{{id}}">
+            <td colspan="5" class="profession-details-cell">
+                <p class="recipe-loading is-hidden">Loading recipes...</p>
+                <table class="table is-fullwidth recipe-table">
+                    <thead>
+                        <tr>
+                            <th class="recipe-icon-column"></th>
+                            <th>Recipe</th>
+                            <th class="recipe-skill-column">Min Skill</th>
+                            <th class="recipe-difficulty-column">Difficulty</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <p class="recipe-empty is-hidden">No recipes match your filter in this profession.</p>
+            </td>
+        </tr>
+        {{/if}}
+        {{/each}}
+    </tbody>
+</table>
+{{/if}}
+
+{{#if weaponSkills.length}}
+<h2 class="title is-size-4 skills-section-title">Weapon Skills</h2>
+<div class="weapon-skills-controls">
+    <label class="checkbox skill-toggle-label">
+        <input id="toggle-unlearned-weapons" type="checkbox">
+        Show unlearned class weapon skills
+    </label>
+</div>
+<table class="table is-fullwidth professions-overview-table weapon-skills-table">
+    <thead>
+        <tr>
+            <th>Weapon Skill</th>
+            <th class="profession-skill-column">Skill</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each weaponSkills}}
+        <tr class="weapon-skill-row {{#unless learned}}is-unlearned is-hidden{{/unless}}" data-learned="{{#if learned}}1{{else}}0{{/if}}">
+            <td class="profession-name-cell">
+                <span class="profession-name">{{name}}</span>
+                {{#unless learned}}<span class="unlearned-tag">Unlearned</span>{{/unless}}
+            </td>
+            <td class="profession-skill-cell">
+                <div class="profession-skill-bar-wrapper">
+                    <progress class="progress is-warning" value="{{value}}" max="{{max}}"></progress>
+                    <span class="profession-skill-text">{{value}} / {{max}}</span>
+                </div>
+            </td>
+        </tr>
+        {{/each}}
+    </tbody>
+</table>
+{{/if}}
+
+{{#if languages.length}}
+<h2 class="title is-size-4 skills-section-title">Languages</h2>
+<table class="table is-fullwidth professions-overview-table languages-table">
+    <thead>
+        <tr>
+            <th>Language</th>
+            <th class="profession-skill-column">Skill</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each languages}}
+        <tr>
+            <td class="profession-name-cell"><span class="profession-name">{{name}}</span></td>
+            <td class="profession-skill-cell">
+                <div class="profession-skill-bar-wrapper">
+                    <progress class="progress is-warning" value="{{value}}" max="{{max}}"></progress>
+                    <span class="profession-skill-text">{{value}} / {{max}}</span>
+                </div>
+            </td>
+        </tr>
+        {{/each}}
+    </tbody>
+</table>
+{{/if}}
+
+<script type="application/javascript">
+    $(() => {
+        const recipesByProfession = {{{recipesByProfessionJson}}};
+        const aowowBase = "{{aowow}}";
+        const $search = $("#recipe-search");
+        const $toggleUnlearnedRecipes = $("#toggle-unlearned-recipes");
+        const $toggleUnlearnedWeapons = $("#toggle-unlearned-weapons");
+        const $summaryRows = $(".profession-summary-row:not(.is-non-expandable)");
+        const $count = $("#recipe-count");
+        const $total = $("#recipe-total");
+        const renderTokens = {};
+
+        function esc(v) {
+            return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function rowHtml(r) {
+            const spellId = Number(r[0]) || 0, itemId = Number(r[1]) || 0, name = esc(r[2]);
+            const icon = encodeURIComponent(r[3] || ""), minSkill = Number(r[4]) || 0, learned = r[5] === 1;
+            const links = itemId > 0
+                ? `<a href="${aowowBase}/?item=${itemId}" target="_blank" rel="noopener noreferrer">${name}</a> <a class="recipe-item-link" href="${aowowBase}/?spell=${spellId}" target="_blank" rel="noopener noreferrer">[spell]</a>`
+                : `<a href="${aowowBase}/?spell=${spellId}" target="_blank" rel="noopener noreferrer">${name}</a>`;
+            return `<tr class="recipe-row${learned ? "" : " is-unlearned"}"><td class="recipe-icon-cell"><img class="recipe-icon" loading="lazy" src="${aowowBase}/static/images/wow/icons/medium/${icon}.jpg" alt=""></td><td class="recipe-name">${links}${learned ? "" : ' <span class="unlearned-tag">Unlearned</span>'}</td><td class="recipe-skill">${minSkill}</td><td class="recipe-difficulty"><span class="difficulty-badge difficulty-${esc(r[6])}">${esc(r[7])}</span></td></tr>`;
+        }
+
+        function getFiltered(id) {
+            const list = recipesByProfession[id] || [];
+            const q = ($search.val() || "").toString().trim().toLowerCase();
+            const showUnlearned = $toggleUnlearnedRecipes.is(":checked");
+            const available = [], matched = [];
+            for (const r of list) {
+                if (r[5] !== 1 && !showUnlearned) continue;
+                available.push(r);
+                if (q === "" || String(r[2]).toLowerCase().includes(q)) matched.push(r);
+            }
+            return { available, matched, hasQuery: q !== "" };
+        }
+
+        function renderRows(id) {
+            const $d = $(`.profession-details-row[data-profession-id="${id}"]`);
+            const $tbody = $d.find(".recipe-table tbody"), $loading = $d.find(".recipe-loading");
+            const $empty = $d.find(".recipe-empty"), $table = $d.find(".recipe-table");
+            const { matched } = getFiltered(id);
+            const token = (renderTokens[id] || 0) + 1;
+            renderTokens[id] = token;
+            $tbody.empty();
+            if (matched.length === 0) {
+                $loading.addClass("is-hidden"); $table.addClass("is-hidden"); $empty.removeClass("is-hidden");
+                return;
+            }
+            $empty.addClass("is-hidden"); $table.removeClass("is-hidden"); $loading.removeClass("is-hidden");
+            let idx = 0;
+            function step() {
+                if (renderTokens[id] !== token) return;
+                const end = Math.min(idx + 50, matched.length);
+                let chunk = "";
+                for (; idx < end; ++idx) chunk += rowHtml(matched[idx]);
+                $tbody.append(chunk);
+                if (idx < matched.length) window.requestAnimationFrame(step);
+                else $loading.addClass("is-hidden");
+            }
+            window.requestAnimationFrame(step);
+        }
+
+        function setExpanded(id, expanded) {
+            const $s = $summaryRows.filter(`[data-profession-id="${id}"]`);
+            const $d = $(`.profession-details-row[data-profession-id="${id}"]`);
+            $s.toggleClass("is-expanded", expanded).attr("aria-expanded", expanded ? "true" : "false");
+            $s.find(".profession-arrow").html(expanded ? "▼" : "▶");
+            $d.toggleClass("is-hidden", !expanded);
+            if (expanded) renderRows(id);
+            else renderTokens[id] = (renderTokens[id] || 0) + 1;
+        }
+
+        $summaryRows.on("click", function () { setExpanded($(this).data("profession-id"), !$(this).hasClass("is-expanded")); });
+        $summaryRows.on("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $(this).trigger("click"); } });
+
+        function filterRecipes() {
+            let visible = 0, total = 0;
+            $(".profession-summary-row").each((_, el) => {
+                const $s = $(el), id = $s.data("profession-id"), $d = $(`.profession-details-row[data-profession-id="${id}"]`);
+                if ($d.length === 0) { $s.toggle(($search.val() || "").toString().trim() === ""); return; }
+                const { available, matched, hasQuery } = getFiltered(id);
+                total += available.length; visible += matched.length;
+                if (hasQuery) { $s.toggle(matched.length > 0); setExpanded(id, matched.length > 0); }
+                else { $s.show(); if ($s.hasClass("is-expanded")) renderRows(id); }
+            });
+            $total.text(total); $count.text(visible);
+        }
+
+        $search.on("input", filterRecipes);
+        $toggleUnlearnedRecipes.on("change", filterRecipes);
+        filterRecipes();
+        $toggleUnlearnedWeapons.on("change", function () { $(".weapon-skill-row[data-learned='0']").toggleClass("is-hidden", !$(this).is(":checked")); });
+    });
+</script>

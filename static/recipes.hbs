@@ -1,0 +1,137 @@
+<link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/index.css">
+<link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/recipes.css">
+{{> datatables}}
+<script type="application/javascript">
+	const aowow_tooltips = {
+		renamelinks: false,
+		colorlinks: true,
+	};
+</script>
+<script type="application/javascript" src="{{aowow}}/static/widgets/power.js"></script>
+
+<h1 class="title is-size-1">Recipe Search</h1>
+
+<a href="{{websiteRoot}}/">Armory</a>&emsp;
+<a href="{{websiteRoot}}/arena">Arena Ladder</a>&emsp;
+
+<br><br>
+
+<div id="recipe-filters">
+	{{#if (not (equalsLength realms 1))}}
+	<div id="select-realm-container">
+		<span class="realm-label">Realm:</span>
+		<div class="select">
+			<select id="select-realm">
+				{{#each realms}}
+				<option>{{this}}</option>
+				{{/each}}
+			</select>
+		</div>
+	</div>
+	{{/if}}
+
+	<div id="select-profession-container">
+		<span class="profession-label">Profession:</span>
+		<div class="select">
+			<select id="select-profession">
+				<option value="">All Professions</option>
+				{{#if primaryProfessions.length}}
+				<optgroup label="Primary Professions">
+					{{#each primaryProfessions}}
+					<option value="{{id}}">{{name}}</option>
+					{{/each}}
+				</optgroup>
+				{{/if}}
+				{{#if secondaryProfessions.length}}
+				<optgroup label="Secondary Skills">
+					{{#each secondaryProfessions}}
+					<option value="{{id}}">{{name}}</option>
+					{{/each}}
+				</optgroup>
+				{{/if}}
+			</select>
+		</div>
+	</div>
+</div>
+
+<p class="recipe-search-help">Search for a recipe or profession (at least 2 characters).</p>
+
+<table id="results" class="stripe hover row-border">
+	<thead>
+		<tr>
+			<th>Recipe</th>
+			<th>Profession</th>
+			<th>Crafter</th>
+			<th>Skill</th>
+			<th>Online</th>
+		</tr>
+	</thead>
+	<tbody></tbody>
+</table>
+
+<script type="application/javascript">
+	$(window).on("load", () => {
+		let dt;
+
+		function escapeHtml(value) {
+			return $("<div>").text(value === null || value === undefined ? "" : value).html();
+		}
+
+		$("#select-realm, #select-profession").on("change", () => {
+			dt.draw();
+		});
+
+		dt = $("#results").DataTable({
+			processing: true,
+			serverSide: true,
+			searchDelay: 800,
+			ajax: {
+				url: `{{websiteRoot}}/recipes/search`,
+				data: d => {
+					d.realm = $("#select-realm").val();
+					d.profession = $("#select-profession").val();
+				},
+			},
+			columns: [
+				{
+					data: 0,
+					render: (name, type, row) => {
+						const icon = encodeURIComponent(row[1]);
+						const spellId = Number(row[2]) || 0;
+						const createdItemId = Number(row[3]) || 0;
+						let html = `<img class="recipe-icon" src="{{aowow}}/static/images/wow/icons/medium/${icon}.jpg" alt=""> `;
+						html += `<a href="{{aowow}}/?spell=${spellId}">${escapeHtml(name)}</a>`;
+						if (createdItemId > 0) {
+							html += ` <a class="created-item-link" href="{{aowow}}/?item=${createdItemId}">[item]</a>`;
+						}
+						return html;
+					},
+				},
+				{
+					data: 4,
+					render: (name, type, row) => `<img class="profession-icon" src="{{aowow}}/static/images/wow/icons/medium/${encodeURIComponent(row[5])}.jpg" alt=""> ${escapeHtml(name)}`,
+				},
+				{
+					data: 6,
+					render: (name, type, row, meta) => {
+						const realm = encodeURIComponent(meta.settings.json.realm);
+						const character = encodeURIComponent(name);
+						return `<a href="{{websiteRoot}}/character/${realm}/${character}">${escapeHtml(name)}</a>`;
+					},
+				},
+				{
+					data: 7,
+					render: (skill, type, row) => `${row[7]} / ${row[8]}`,
+				},
+				{
+					data: 9,
+					render: (online) => online ? "🟢" : "🔴",
+				},
+			],
+			responsive: {
+				details: true,
+			},
+			order: [[0, "asc"], [2, "asc"]],
+		});
+	});
+</script>

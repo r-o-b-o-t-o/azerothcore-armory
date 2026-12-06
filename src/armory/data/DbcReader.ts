@@ -65,10 +65,46 @@ export interface IMountXDisplayDbc {
 	mountId: number;
 }
 
+export interface ISkillRaceClassInfoDbc {
+	id: number;
+	skillLine: number;
+	raceMask: number;
+	classMask: number;
+	flags: number;
+	minLevel: number;
+}
+
+export interface ISkillLineDbc {
+	id: number;
+	categoryId: number;
+	displayNameLang0: string;
+	spellIconId: number;
+}
+
+export interface ISkillLineAbilityDbc {
+	id: number;
+	skillLine: number;
+	spell: number;
+	minSkillLineRank: number;
+	acquireMethod: number;
+	trivialSkillLineRankHigh: number;
+	trivialSkillLineRankLow: number;
+	reqSpell: number;
+	factionMask?: number;
+}
+
 export interface ISpellDbc {
 	id: number;
+	attributes: number;
 	mechanic: number;
 	spellIconId: number;
+	nameLang0: string;
+	effect0: number;
+	effect1: number;
+	effect2: number;
+	effectItemType0: number;
+	effectItemType1: number;
+	effectItemType2: number;
 }
 
 export interface ISpellItemEnchantmentDbc {
@@ -316,6 +352,9 @@ export const DbcFiles = {
 	spell: path.join(dir, "Spell_3.3.5_12340.csv"),
 	spellItemEnchantment: path.join(dir, "SpellItemEnchantment_3.3.5_12340.csv"),
 	spellIcon: path.join(dir, "SpellIcon_3.3.5_12340.csv"),
+	skillLine: path.join(dir, "SkillLine_3.3.5_12340.csv"),
+	skillLineAbility: path.join(dir, "SkillLineAbility_3.3.5_12340.csv"),
+	skillRaceClassInfo: path.join(dir, "SkillRaceClassInfo_3.3.5_12340.csv"),
 	talent: path.join(dir, "Talent_3.3.5_12340.csv"),
 	talentTab: path.join(dir, "TalentTab_3.3.5_12340.csv"),
 };
@@ -331,9 +370,34 @@ const dbcFields = {
 	itemDisplayInfo: ["id", "inventoryIcon0"],
 	mount: ["id", "sourceSpellId"],
 	mountDisplay: ["id", "creatureDisplayInfoId", "mountId"],
-	spell: ["id", "mechanic", "spellIconId"],
+	spell: [
+		"id",
+		"attributes",
+		"mechanic",
+		"spellIconId",
+		"nameLang0",
+		"effect0",
+		"effect1",
+		"effect2",
+		"effectItemType0",
+		"effectItemType1",
+		"effectItemType2",
+	],
 	spellItemEnchantment: ["id", "srcItemId"],
 	spellIcon: ["id", "textureFilename"],
+	skillLine: ["id", "categoryId", "displayNameLang0", "spellIconId"],
+	skillRaceClassInfo: ["id", "skillLine", "raceMask", "classMask", "flags", "minLevel"],
+	skillLineAbility: [
+		"id",
+		"skillLine",
+		"spell",
+		"minSkillLineRank",
+		"acquireMethod",
+		"trivialSkillLineRankHigh",
+		"trivialSkillLineRankLow",
+		"reqSpell",
+		"factionMask",
+	],
 	talent: [
 		"id",
 		"tabId",
@@ -364,6 +428,9 @@ export class DbcManager {
 	private _spell: ISpellDbc[];
 	private _spellItemEnchantment: ISpellItemEnchantmentDbc[];
 	private _spellIcon: ISpellIcon[];
+	private _skillLine: ISkillLineDbc[];
+	private _skillLineAbility: ISkillLineAbilityDbc[];
+	private _skillRaceClassInfo: ISkillRaceClassInfoDbc[];
 	private _talent: ITalent[];
 	private _talentTab: ITalentTab[];
 
@@ -390,6 +457,15 @@ export class DbcManager {
 			dbcFields.spellItemEnchantment,
 		).toArray();
 		this._spellIcon = await this.read<ISpellIcon>(DbcFiles.spellIcon, dbcFields.spellIcon).toArray();
+		this._skillLine = fs.existsSync(DbcFiles.skillLine)
+			? await this.read<ISkillLineDbc>(DbcFiles.skillLine, dbcFields.skillLine).toArray()
+			: [];
+		this._skillLineAbility = fs.existsSync(DbcFiles.skillLineAbility)
+			? await this.read<ISkillLineAbilityDbc>(DbcFiles.skillLineAbility, dbcFields.skillLineAbility).toArray()
+			: [];
+		this._skillRaceClassInfo = fs.existsSync(DbcFiles.skillRaceClassInfo)
+			? await this.read<ISkillRaceClassInfoDbc>(DbcFiles.skillRaceClassInfo, dbcFields.skillRaceClassInfo).toArray()
+			: [];
 		this._talent = await this.read<ITalent>(DbcFiles.talent, dbcFields.talent).toArray();
 		this._talentTab = await this.read<ITalentTab>(DbcFiles.talentTab, dbcFields.talentTab).toArray();
 	}
@@ -444,6 +520,27 @@ export class DbcManager {
 
 	public spellIcon() {
 		return this.getLoadedDataOrRead(DbcFiles.spellIcon, this._spellIcon, dbcFields.spellIcon);
+	}
+
+	public skillLine() {
+		if (this._skillLine === undefined && !fs.existsSync(DbcFiles.skillLine)) {
+			this._skillLine = [];
+		}
+		return this.getLoadedDataOrRead(DbcFiles.skillLine, this._skillLine, dbcFields.skillLine);
+	}
+
+	public skillLineAbility() {
+		if (this._skillLineAbility === undefined && !fs.existsSync(DbcFiles.skillLineAbility)) {
+			this._skillLineAbility = [];
+		}
+		return this.getLoadedDataOrRead(DbcFiles.skillLineAbility, this._skillLineAbility, dbcFields.skillLineAbility);
+	}
+
+	public skillRaceClassInfo() {
+		if (this._skillRaceClassInfo === undefined && !fs.existsSync(DbcFiles.skillRaceClassInfo)) {
+			this._skillRaceClassInfo = [];
+		}
+		return this.getLoadedDataOrRead(DbcFiles.skillRaceClassInfo, this._skillRaceClassInfo, dbcFields.skillRaceClassInfo);
 	}
 
 	public talent() {
