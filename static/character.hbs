@@ -1,7 +1,7 @@
 <link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/character.css">
 {{> icons }}
 <script type="application/javascript">
-	const aowow_tooltips = {
+	window.aowow_tooltips = {
 		renamelinks: true,
 		colorlinks: true,
 	};
@@ -25,7 +25,7 @@
 	<div class="column">
 		<label class="checkbox">
 			<input id="cb-enable-3d-viewer" type="checkbox">
-			Enable 3D viewer
+			<span data-i18n="character.enable3dViewer">Enable 3D viewer</span>
 		</label>
 	</div>
 </div>
@@ -34,30 +34,30 @@
 	<div class="column is-one-quarter">
 		<label class="checkbox">
 			<input id="cb-hide-helmet" type="checkbox">
-			Hide helmet
+			<span data-i18n="character.hideHelmet">Hide helmet</span>
 		</label>
 		<br>
 
 		<label class="checkbox">
 			<input id="cb-hide-cloak" type="checkbox">
-			Hide cloak
+			<span data-i18n="character.hideCloak">Hide cloak</span>
 		</label>
 		<br>
 
 		<label class="checkbox">
 			<input id="cb-hide-tabard" type="checkbox">
-			Hide tabard
+			<span data-i18n="character.hideTabard">Hide tabard</span>
 		</label>
 		<br>
 
 		<label id="lbl-hide-transmogs" class="checkbox">
 			<input id="cb-hide-transmogs" type="checkbox">
-			Hide transmogrifications
+			<span data-i18n="character.hideTransmogs">Hide transmogrifications</span>
 		</label>
 	</div>
 
 	<div id="list-transmogs-container" class="column is-one-quarter">
-		<button id="btn-transmogs" class="button is-primary">Transmogrifications</button>
+		<button id="btn-transmogs" class="button is-primary" data-i18n="character.transmogrifications">Transmogrifications</button>
 
 		<div id="list-transmogs" class="box" style="display: none;">
 			<ul></ul>
@@ -65,7 +65,7 @@
 	</div>
 
 	<div id="mounts-container" class="column">
-		<button id="btn-mounts" class="button is-primary">Mounts</button>
+		<button id="btn-mounts" class="button is-primary" data-i18n="character.mounts">Mounts</button>
 
 		<div id="mount-template" class="iconmedium no-link-text">
 			<div class="icon"></div>
@@ -85,12 +85,13 @@
 
 <div style="display: none;">
 	<!-- Hackfix for aowow's tooltip opening when the page loads -->
-	<a href="{{aowow}}/?spell=10"></a>
+	<a id="aowow-preload-link" href="{{aowow}}/?spell=10"></a>
 </div>
 
 <script type="application/javascript">
 	$(window).on("load", () => {
 		const $model = $("#model");
+		$("#aowow-preload-link").attr("href", armoryI18n.aowowLink("?spell=10"));
 		const $itemSlotTemplate = $("#item-slot-template").detach().removeAttr("id");
 		const $mountTemplate = $("#mount-template").detach().removeAttr("id");
 
@@ -158,7 +159,7 @@
 				if (item.transmog !== undefined && item.transmog !== 1) {
 					const $li = $("<li>").appendTo("#list-transmogs ul");
 					$("<a>")
-						.attr("href", `{{aowow}}/?item=${item.transmog}`)
+						.attr("href", armoryI18n.aowowLink(`?item=${item.transmog}`))
 						.appendTo($li);
 				}
 			}
@@ -236,7 +237,7 @@
 				.css("background-image", `url("{{websiteRoot}}/img/inventory-slot/${invSlot}.png")`);
 			if (item !== undefined) {
 				$item.data("item", item);
-				$item.find("a").attr("href", `{{aowow}}/?item=${item}`);
+				$item.find("a").attr("href", armoryI18n.aowowLink(`?item=${item}`));
 				$item.find("a").attr("rel", rel);
 			}
 			$item.appendTo($(container));
@@ -359,7 +360,7 @@
 				const $mount = $mountTemplate.clone();
 				$mount.find(".icon").css("background-image", `url("{{aowow}}/static/images/wow/icons/medium/${mount.icon}.jpg")`);
 				$mount.find("a")
-					.attr("href", `{{aowow}}/?spell=${mount.spell}`)
+					.attr("href", armoryI18n.aowowLink(`?spell=${mount.spell}`))
 					.on("click", () => {
 						setMount(mount.creatureDisplayId);
 						return false;
@@ -454,7 +455,7 @@
 		}, 500));
 
 		$("<script>")
-			.attr("src", "{{aowow}}/static/widgets/power.js")
+			.attr("src", armoryI18n.aowowPowerScriptUrl())
 			.appendTo("body");
 	});
 </script>

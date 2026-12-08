@@ -128,6 +128,10 @@ I also noticed that such a tool was frequently requested in the AzerothCore Disc
 | config.json                    | .env                                               | Type                          | Default value                              | Description                                                                                                                                                                                            |
 |--------------------------------|----------------------------------------------------|-------------------------------|--------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `aowowUrl`                     | `ACORE_ARMORY_AOWOW_URL`                           | String                        | `"https://wowgaming.altervista.org/aowow"` | The URL of the AoWoW database to use for tooltips and links                                                                                                                                            |
+| `aowowLocales` | `ACORE_ARMORY_AOWOW_LOCALES__<LANG>` | Object | `{}` | Optional per-language AoWoW/Wowhead URLs (e.g. `{"de": "https://wowgaming.altervista.org/aowow"}`) |
+| `aowowFallbackLanguage` | `ACORE_ARMORY_AOWOW_FALLBACK_LANGUAGE` | String | `"en"` | Fallback language key in `aowowLocales` before falling back to `aowowUrl` |
+| `aowowUseLocaleParam` | `ACORE_ARMORY_AOWOW_USE_LOCALE_PARAM` | Boolean | `true` | Appends `&domain=<lang>` to AoWoW links when no dedicated URL is set in `aowowLocales` |
+| `defaultLanguage` | `ACORE_ARMORY_DEFAULT_LANGUAGE` | String | `"en"` | Default UI language when the visitor's browser language is not installed |
 | `websiteUrl`                   | `ACORE_ARMORY_WEBSITE_URL`                         | String                        | `"https://mywebsite.com"`                  | Your website's URL. Used to redirect to the homepage on error pages                                                                                                                                    |
 | `websiteName`                  | `ACORE_ARMORY_WEBSITE_NAME`                        | String                        | `"My Website"`                             | Your website's name. Displayed in the redirect button on error pages                                                                                                                                   |
 | `websiteRoot`                  | `ACORE_ARMORY_WEBSITE_ROOT`                        | String                        | `""`                                       | The root of your armory's URL. If your armory is hosted on, for example,   `http://mywebsite.com/azerothcore-armory`, the `websiteRoot` value should be   `"/azerothcore-armory"`                      |
@@ -179,6 +183,11 @@ Other useful npm scripts:
 * `npm run clean`: cleans the build directory
 * `npm run watch`: watches for changes and rebuilds automatically, useful for development
 * `npm run cleardata`: clears the data downloaded for the 3D model viewer
+* `./scripts/extract-locales.sh [--wow-dir <path>] [--dbc-dir <path>] [--locales de,fr] [--list]` (or `npm run extractlocales`): extracts class, race, talent tree, and achievement translations from local WoW MPQ/DBC files into `static/locales/`
+
+### Localization (i18n)
+
+Translation files are located in `static/locales/<lang>.json` (e.g. `en.json`, `de.json`). Additional languages can be installed by placing a `<lang>.json` file in `static/locales/`. The language selector is only displayed when more than one language is installed, and the user's choice is persisted in `localStorage` without cookies or URL parameters.
 
 ### With Docker
 

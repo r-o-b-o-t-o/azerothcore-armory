@@ -1,3 +1,4 @@
+import * as fs from "fs";
 import * as path from "path";
 import * as uuid from "uuid";
 import { Express } from "express";
@@ -79,8 +80,34 @@ export class Armory {
 
 		this.logger.info("Starting server...");
 
+		const locales: { [lang: string]: { name: string; strings: { [key: string]: unknown } } } = {};
+		const localesDir = path.join(process.cwd(), "static", "locales");
+		if (fs.existsSync(localesDir)) {
+			for (const file of fs.readdirSync(localesDir).sort()) {
+				if (!file.endsWith(".json") || file.startsWith("achievements-")) {
+					continue;
+				}
+				const code = file.slice(0, -5).toLowerCase();
+				try {
+					const raw = JSON.parse(fs.readFileSync(path.join(localesDir, file), "utf8"));
+					locales[code] = {
+						name: typeof raw.languageName === "string" ? raw.languageName : code.toUpperCase(),
+						strings: raw,
+					};
+				} catch (err) {
+					this.logger.warn(`Failed to parse locale file ${file}: ${err}`);
+				}
+			}
+		}
+
 		const locals = {
 			aowow: this.config.aowowUrl,
+			aowowLocales: this.config.aowowLocales ?? {},
+			aowowFallbackLanguage: (this.config.aowowFallbackLanguage || "en").toLowerCase(),
+			aowowUseLocaleParam: this.config.aowowUseLocaleParam !== false,
+			defaultLanguage: (this.config.defaultLanguage || "en").toLowerCase(),
+			locales,
+			hasMultipleLocales: Object.keys(locales).length > 1,
 			websiteUrl: this.config.websiteUrl,
 			websiteName: this.config.websiteName,
 			websiteRoot: this.config.websiteRoot,
@@ -101,6 +128,11 @@ export class Armory {
 				helpers: {
 					// eslint-disable-next-line @typescript-eslint/no-var-requires
 					...require("handlebars-helpers")(),
+					safeJson: (obj: unknown) =>
+						JSON.stringify(obj)
+							.replace(/</g, "\\u003c")
+							.replace(/\u2028/g, "\\u2028")
+							.replace(/\u2029/g, "\\u2029"),
 				},
 			}),
 		);
@@ -136,6 +168,7 @@ export class Armory {
 		app.use("/js", express.static("static/js"));
 		app.use("/css", express.static("static/css"));
 		app.use("/img", express.static("static/img"));
+		app.use("/locales", express.static("static/locales"));
 		app.use("/data/mo3", express.static("data/mo3"));
 		app.use("/data/meta", express.static("data/meta"));
 		app.use("/data/bone", express.static("data/bone"));

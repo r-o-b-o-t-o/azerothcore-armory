@@ -12,8 +12,9 @@
 
 <body>
 	<script type="application/javascript">
-		const handlebarsData = {{{JSONstringify locals}}};
+		const handlebarsData = {{{safeJson locals}}};
 	</script>
+	<script type="application/javascript" src="{{websiteRoot}}/js/i18n.js"></script>
 	<script type="application/javascript" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<script type="application/javascript" src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
 
@@ -34,6 +35,17 @@
 	{{/if}}
 
 	<section class="section">
+		{{#if hasMultipleLocales}}
+		<div class="is-flex is-justify-content-flex-end mb-2">
+			<div class="select is-small">
+				<select id="armory-language-select" aria-label="Language">
+					{{#each locales}}
+					<option value="{{@key}}">{{this.name}}</option>
+					{{/each}}
+				</select>
+			</div>
+		</div>
+		{{/if}}
 		{{{ body }}}
 	</section>
 </body>
