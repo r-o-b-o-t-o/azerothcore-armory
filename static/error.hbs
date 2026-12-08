@@ -1,16 +1,16 @@
 <div class="container">
 	<div class="columns is-vcentered">
 		<div class="column has-text-centered">
-			<h1 class="title is-size-2">{{name}} ({{status}})</h1>
-			<p class="subtitle">{{description}}</p>
+			<h1 class="title is-size-2"><span data-i18n="errors.{{status}}.name">{{name}}</span> ({{status}})</h1>
+			<p class="subtitle" data-i18n="errors.{{status}}.description">{{description}}</p>
 			<p>
-				Request ID:
+				<span data-i18n="common.requestId">Request ID:</span>
 				<code>{{reqId}}</code>
 			</p>
 
 			<br>
-			<a class="button is-info" href="{{websiteRoot}}/">Back to Armory</a>
-			<a class="button is-info" href="{{websiteUrl}}" target="_parent">{{websiteName}} Homepage</a>
+			<a class="button is-info" href="{{websiteRoot}}/" data-i18n="nav.backToArmory">Back to Armory</a>
+			<a class="button is-info" href="{{websiteUrl}}" target="_parent">{{websiteName}} <span data-i18n="nav.homepageSuffix">Homepage</span></a>
 		</div>
 	</div>
 </div>

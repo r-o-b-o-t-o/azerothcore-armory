@@ -25,6 +25,10 @@ export interface IIframeModeConfig {
 
 export class Config {
 	public aowowUrl: string;
+	public aowowLocales: { [lang: string]: string };
+	public aowowFallbackLanguage: string;
+	public aowowUseLocaleParam: boolean;
+	public defaultLanguage: string;
 	public websiteUrl: string;
 	public websiteName: string;
 	public websiteRoot: string;
@@ -86,7 +90,17 @@ export class Config {
 				obj[field] = Config.loadArrayFromEnv(logger, model[field][0], parentName + field);
 			} else if (typeof model[field] === "object") {
 				obj[field] = {};
-				Config.loadObjFromEnv(logger, obj[field], model[field], parentName + field);
+				if (Object.keys(model[field]).length === 0) {
+					const mapPrefix = Config.getEnvKey(parentName + field) + "__";
+					for (const envKey of Object.keys(process.env)) {
+						if (envKey.startsWith(mapPrefix)) {
+							const subKey = envKey.slice(mapPrefix.length).toLowerCase().replace(/_/g, "-");
+							obj[field][subKey] = process.env[envKey];
+						}
+					}
+				} else {
+					Config.loadObjFromEnv(logger, obj[field], model[field], parentName + field);
+				}
 			} else if (!Object.hasOwnProperty.call(obj, field)) {
 				const key = Config.getEnvKey(parentName + field);
 				if (Object.hasOwnProperty.call(process.env, key)) {
