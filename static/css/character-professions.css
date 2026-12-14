@@ -1,0 +1,309 @@
+.profession-search {
+	max-width: 520px;
+	margin-bottom: 1.5rem;
+}
+
+.recipe-search-help {
+	margin-top: 0.5rem;
+	color: #b5b5b5;
+	font-size: 0.85rem;
+}
+
+.professions-overview-table {
+	width: 100%;
+	max-width: 960px;
+	background-color: #272727;
+	color: #e6e6e6;
+	border-collapse: collapse;
+}
+
+.professions-overview-table > thead > tr > th {
+	background-color: #1f1f1f;
+	color: #dbdbdb;
+	border-bottom: 1px solid #3a3a3a;
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.professions-overview-table td,
+.professions-overview-table th {
+	border-color: #3a3a3a;
+	vertical-align: middle;
+}
+
+.profession-summary-row {
+	background-color: #272727;
+	cursor: pointer;
+}
+
+.profession-summary-row:hover,
+.profession-summary-row.is-expanded {
+	background-color: #363636;
+}
+
+.profession-toggle-column,
+.profession-toggle-cell {
+	width: 38px;
+	text-align: center;
+}
+
+.profession-arrow {
+	color: #ffcf00;
+	font-size: 0.8rem;
+}
+
+.profession-name-cell {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+}
+
+.profession-icon {
+	width: 32px;
+	height: 32px;
+	border: 1px solid #555555;
+	border-radius: 4px;
+	flex-shrink: 0;
+}
+
+.profession-name {
+	color: #f5f5f5;
+	font-weight: 600;
+}
+
+.profession-category-column,
+.profession-category-cell {
+	width: 120px;
+	text-align: center;
+	color: #cfcfcf;
+}
+
+.profession-skill-column {
+	width: 240px;
+	text-align: center;
+}
+
+.profession-skill-bar-wrapper {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.profession-skill-bar-wrapper .progress {
+	width: 100%;
+	height: 1.25rem;
+	margin-bottom: 0;
+	background-color: #1a1a1a;
+	border: 1px solid #444444;
+}
+
+.profession-skill-bar-wrapper .progress::-webkit-progress-bar {
+	background-color: #1a1a1a;
+}
+.profession-skill-bar-wrapper .progress::-webkit-progress-value {
+	background-color: #b8860b;
+}
+.profession-skill-bar-wrapper .progress::-moz-progress-bar {
+	background-color: #b8860b;
+}
+
+.profession-skill-text {
+	position: absolute;
+	color: #ffffff;
+	font-size: 0.8rem;
+	font-weight: 600;
+	text-shadow: 0 1px 2px #000000;
+}
+
+.profession-count-column,
+.profession-count-cell {
+	width: 100px;
+	text-align: center;
+	font-weight: 600;
+}
+
+.profession-details-cell {
+	background-color: #1e1e1e;
+	padding: 1rem !important;
+}
+
+.recipe-table {
+	width: 100%;
+	background-color: #272727;
+	color: #e6e6e6;
+	border-collapse: collapse;
+	margin-bottom: 0 !important;
+}
+
+.recipe-table thead th {
+	background-color: #1a1a1a;
+	color: #dbdbdb;
+	border-bottom: 1px solid #3a3a3a;
+	font-size: 0.78rem;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.recipe-table td,
+.recipe-table th {
+	border-color: #3a3a3a;
+	vertical-align: middle;
+}
+.recipe-table tbody tr {
+	background-color: #272727;
+}
+.recipe-table tbody tr:nth-child(even) {
+	background-color: #2d2d2d;
+}
+.recipe-table tbody tr:hover {
+	background-color: #3f3f3f;
+}
+
+.recipe-icon-column,
+.recipe-icon-cell {
+	width: 44px;
+	text-align: center;
+	padding: 0.3rem 0.45rem !important;
+}
+.recipe-icon {
+	width: 26px;
+	height: 26px;
+	border: 1px solid #555555;
+	border-radius: 3px;
+	vertical-align: middle;
+}
+.recipe-name a {
+	color: #e6e6e6;
+}
+.recipe-name a:hover {
+	color: #ffffff;
+	text-decoration: underline;
+}
+.recipe-name .recipe-item-link {
+	color: #9fd3ff;
+	margin-left: 0.35rem;
+	font-size: 0.8rem;
+}
+.recipe-skill-column {
+	width: 110px;
+	text-align: center;
+}
+.recipe-skill {
+	text-align: center;
+	white-space: nowrap;
+	color: #dbdbdb;
+}
+.recipe-difficulty-column {
+	width: 110px;
+	text-align: center;
+}
+.recipe-difficulty {
+	text-align: center;
+}
+
+.difficulty-badge {
+	display: inline-block;
+	min-width: 70px;
+	padding: 0.15rem 0.5rem;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: center;
+}
+.difficulty-optimal {
+	color: #ff8000;
+}
+.difficulty-medium {
+	color: #ffff00;
+}
+.difficulty-easy {
+	color: #40c040;
+}
+.difficulty-trivial {
+	color: #9a9a9a;
+}
+
+.recipe-empty {
+	color: #b5b5b5;
+	padding: 0.75rem 1rem;
+	background-color: #272727;
+	border: 1px solid #3a3a3a;
+	border-radius: 4px;
+}
+.notification.is-dark {
+	background-color: #272727;
+	color: #e6e6e6;
+	border: 1px solid #3a3a3a;
+}
+
+.skills-section-title {
+	margin-top: 2rem;
+	margin-bottom: 0.9rem;
+	color: #f5f5f5;
+}
+.skill-toggle-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	color: #dbdbdb;
+	cursor: pointer;
+	user-select: none;
+	margin-top: 0.25rem;
+}
+.skill-toggle-label:hover {
+	color: #ffffff;
+}
+.weapon-skills-controls {
+	margin-bottom: 0.85rem;
+}
+.profession-summary-row.is-non-expandable {
+	cursor: default;
+}
+.profession-summary-row.is-non-expandable:hover {
+	background-color: #272727;
+}
+tr.is-unlearned {
+	opacity: 0.72;
+}
+.unlearned-tag {
+	display: inline-block;
+	margin-left: 0.45rem;
+	padding: 0.05rem 0.45rem;
+	border: 1px solid #666666;
+	border-radius: 999px;
+	font-size: 0.72rem;
+	color: #b5b5b5;
+}
+.weapon-skills-table,
+.languages-table {
+	max-width: 640px;
+}
+
+.profession-spec-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-left: 1.25rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+.profession-spec-link:hover {
+	text-decoration: underline;
+}
+
+.profession-main-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+.profession-main-link:hover {
+	text-decoration: underline;
+}

@@ -73,7 +73,7 @@ if [[ -n "$WOW_DIR" ]]; then
       for p in $(find "$LOC_SRC" -maxdepth 1 \( -iname "expansion-locale-*.mpq" -o -iname "lichking-locale-*.mpq" -o -iname "patch-*.mpq" \) | sort); do
         PATCH_ARGS+=(-p "$p")
       done
-      for dbc in ChrClasses.dbc ChrRaces.dbc TalentTab.dbc Achievement_Category.dbc Achievement.dbc; do
+      for dbc in ChrClasses.dbc ChrRaces.dbc TalentTab.dbc Achievement_Category.dbc Achievement.dbc SkillLine.dbc Spell.dbc; do
         MPQExtractor "${PATCH_ARGS[@]}" -e "DBFilesClient\\$dbc" -c -o "$OUT_SUB" "$BASE_MPQ" >/dev/null 2>&1 || true
       done
     done
@@ -94,7 +94,7 @@ if [[ -n "$WOW_DIR" ]]; then
       for p in $(find "$LOC_SRC" -maxdepth 1 \( -iname "expansion-locale-*.mpq" -o -iname "lichking-locale-*.mpq" -o -iname "patch-*.mpq" \) -printf "%f\n" | sort); do
         PATCH_ARGS+=(-p "/mpq/$p")
       done
-      for dbc in ChrClasses.dbc ChrRaces.dbc TalentTab.dbc Achievement_Category.dbc Achievement.dbc; do
+      for dbc in ChrClasses.dbc ChrRaces.dbc TalentTab.dbc Achievement_Category.dbc Achievement.dbc SkillLine.dbc Spell.dbc; do
         docker run --rm --entrypoint MPQExtractor -v "$LOC_SRC:/mpq:ro" -v "$OUT_SUB:/out" aowow-mpq-extractor:latest "${PATCH_ARGS[@]}" -e "DBFilesClient\\$dbc" -c -o /out "/mpq/$BASE_MPQ" >/dev/null 2>&1 || true
       done
     done

@@ -179,6 +179,8 @@ function main(): void {
 			const talentTabDbc = findDbcFile(targetDbcDir, "TalentTab.dbc");
 			const achCatDbc = findDbcFile(targetDbcDir, "Achievement_Category.dbc");
 			const achDbc = findDbcFile(targetDbcDir, "Achievement.dbc");
+			const skillLineDbc = findDbcFile(targetDbcDir, "SkillLine.dbc");
+			const spellDbc = findDbcFile(targetDbcDir, "Spell.dbc");
 			if (classesDbc) existing.classes = { ...existing.classes, ...extractNamesFromDbc(classesDbc, CLASS_KEYS, 4, target.dbcIndex) };
 			if (racesDbc) existing.races = { ...existing.races, ...extractNamesFromDbc(racesDbc, RACE_KEYS, 14, target.dbcIndex) };
 			if (talentTabDbc) {
@@ -202,6 +204,43 @@ function main(): void {
 					if (enName && locName && (target.code === "en" || locName !== enName || !existing.achievementCategories[enName]))
 						existing.achievementCategories[enName] = locName;
 				}
+			}
+			if (skillLineDbc) {
+				const { header, data, strings } = readDbc(skillLineDbc);
+				existing.skills = existing.skills || {};
+				for (let i = 0; i < header.recordCount; ++i) {
+					const base = i * header.recordSize;
+					const id = data.readUInt32LE(base);
+					const enName = readDbcString(strings, data.readUInt32LE(base + 12));
+					const locName = readDbcString(strings, data.readUInt32LE(base + (3 + target.dbcIndex) * 4));
+					if (id > 0 && locName && (target.code === "en" || locName !== enName || !existing.skills[id]))
+						existing.skills[id] = locName;
+				}
+			}
+			if (spellDbc && target.code !== "en") {
+				const abilityCsv = path.join(process.cwd(), "data", "SkillLineAbility_3.3.5_12340.csv");
+				const recipeSpellIds = new Set<number>();
+				if (fs.existsSync(abilityCsv)) {
+					const lines = fs.readFileSync(abilityCsv, "utf8").split(/\r?\n/);
+					for (let i = 1; i < lines.length; ++i) {
+						if (!lines[i]) continue;
+						const spellId = Number(lines[i].split(",")[2]);
+						if (spellId > 0) recipeSpellIds.add(spellId);
+					}
+				}
+				const recOutFile = path.join(localesDir, `recipes-${target.code}.json`);
+				const recMap: { [id: number]: string } = fs.existsSync(recOutFile) ? JSON.parse(fs.readFileSync(recOutFile, "utf8")) : {};
+				const { header, data, strings } = readDbc(spellDbc);
+				for (let i = 0; i < header.recordCount; ++i) {
+					const base = i * header.recordSize;
+					const id = data.readUInt32LE(base);
+					if (recipeSpellIds.size > 0 && !recipeSpellIds.has(id)) continue;
+					const enName = readDbcString(strings, data.readUInt32LE(base + 136 * 4));
+					const locName = readDbcString(strings, data.readUInt32LE(base + (136 + target.dbcIndex) * 4));
+					if (locName && (locName !== enName || !recMap[id])) recMap[id] = locName;
+				}
+				fs.writeFileSync(recOutFile, JSON.stringify(recMap) + "\n", "utf8");
+				console.log(`Generated recipe translations: static/locales/recipes-${target.code}.json`);
 			}
 			if (achDbc && target.code !== "en") {
 				const achOutFile = path.join(localesDir, `achievements-${target.code}.json`);

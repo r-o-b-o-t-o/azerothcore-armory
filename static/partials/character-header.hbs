@@ -5,6 +5,7 @@
 <a href="{{websiteRoot}}/character/{{realm}}/{{name}}/talents" data-i18n="nav.talents">Talents</a>&emsp;
 <a href="{{websiteRoot}}/character/{{realm}}/{{name}}/achievements" data-i18n="nav.achievements">Achievements</a>&emsp;
 <a href="{{websiteRoot}}/character/{{realm}}/{{name}}/pvp" data-i18n="nav.pvp">PvP</a>&emsp;
+<a href="{{websiteRoot}}/character/{{realm}}/{{name}}/professions" data-i18n="nav.professions">Professions</a>&emsp;
 <br>
 <br>
 
@@ -13,17 +14,17 @@
 <a class="guild-name title is-size-4" href="{{websiteRoot}}/guild/{{realm}}/{{guild}}">&lt;{{guild}}&gt;</a>
 {{/if}}
 <div class="is-size-5">
-	<span data-i18n="common.level">Level</span> <span class="char-level">{{level}}</span>
-	<span class="char-race" data-i18n="races.{{race}}">{{race}}</span>
-	<span class="char-class" data-i18n="classes.{{class}}">{{class}}</span>
+        <span data-i18n="common.level">Level</span> <span class="char-level">{{level}}</span>
+        <span class="char-race" data-i18n="races.{{race}}">{{race}}</span>
+        <span class="char-class" data-i18n="classes.{{class}}">{{class}}</span>
 </div>
 <div class="char-realm">{{realm}}</div>
 <div>
-	{{#if online}}
-	<span data-i18n="common.online">Online</span> 🟢
-	{{else}}
-	<span data-i18n="common.offline">Offline</span> 🔴
-	{{/if}}
+        {{#if online}}
+        <span data-i18n="common.online">Online</span> 🟢
+        {{else}}
+        <span data-i18n="common.offline">Offline</span> 🔴
+        {{/if}}
 </div>
 
 <br>

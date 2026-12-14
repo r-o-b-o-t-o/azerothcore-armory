@@ -92,11 +92,46 @@
 		return `${base}/static/widgets/power.js`;
 	}
 
+	function translateSkill(id, fallback) {
+		const key = String(id || "");
+		if (!key) return fallback || "";
+		for (const code of [currentLang, normalizeLang(data.defaultLanguage), "en"]) {
+			const map = code && locales[code] && locales[code].strings ? locales[code].strings.skills : null;
+			if (map && typeof map[key] === "string" && map[key] !== "") return map[key];
+		}
+		return fallback !== undefined ? fallback : key;
+	}
+
+	const recipeCache = {};
+	function loadRecipeTranslations() {
+		const lang = currentLang;
+		if (!lang || lang === "en") return Promise.resolve({});
+		if (recipeCache[lang]) return recipeCache[lang];
+		const root = (data.websiteRoot || "").replace(/\/+$/, "");
+		recipeCache[lang] = fetch(`${root}/locales/recipes-${encodeURIComponent(lang)}.json`)
+			.then((r) => (r.ok ? r.json() : {}))
+			.catch(() => ({}));
+		return recipeCache[lang];
+	}
+	function translateRecipe(spellId, fallback, dict) {
+		const key = String(spellId || "");
+		if (dict && typeof dict[key] === "string" && dict[key] !== "") return dict[key];
+		return fallback !== undefined ? fallback : key;
+	}
+
 	function applyTranslations(root) {
 		const scope = root || document;
 		scope.querySelectorAll("[data-i18n]").forEach((el) => {
 			const key = el.getAttribute("data-i18n");
 			if (key) el.textContent = t(key, el.textContent);
+		});
+		scope.querySelectorAll("[data-i18n-label]").forEach((el) => {
+			const key = el.getAttribute("data-i18n-label");
+			if (key) el.setAttribute("label", t(key, el.getAttribute("label") || ""));
+		});
+		scope.querySelectorAll("[data-skill-id]").forEach((el) => {
+			const id = el.getAttribute("data-skill-id");
+			if (id) el.textContent = translateSkill(id, el.textContent);
 		});
 		scope.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
 			const key = el.getAttribute("data-i18n-placeholder");
@@ -128,6 +163,9 @@
 		getLanguage: () => currentLang,
 		setLanguage,
 		t,
+		translateSkill,
+		loadRecipeTranslations,
+		translateRecipe,
 		getAowowUrl,
 		aowowLink,
 		aowowPowerScriptUrl,
