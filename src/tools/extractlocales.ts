@@ -131,12 +131,14 @@ function main(): void {
 	let wowDir = "";
 	let dbcDir = "";
 	let selectedArg = "";
+	let outDirArg = "";
 	let listOnly = false;
 
 	for (let i = 0; i < args.length; ++i) {
 		if (args[i] === "--wow-dir" && args[i + 1]) wowDir = args[++i];
 		else if (args[i] === "--dbc-dir" && args[i + 1]) dbcDir = args[++i];
 		else if (args[i] === "--locales" && args[i + 1]) selectedArg = args[++i];
+		else if (args[i] === "--out-dir" && args[i + 1]) outDirArg = args[++i];
 		else if (args[i] === "--list") listOnly = true;
 	}
 
@@ -165,8 +167,10 @@ function main(): void {
 		if (requested.length === 0 || requested.includes(entry.code)) return true;
 		return detectedWow.some((w) => WOW_LOCALE_MAP[w].code === entry.code && requested.includes(w));
 	});
-	const localesDir = path.join(process.cwd(), "static", "locales");
-	const enTemplate = JSON.parse(fs.readFileSync(path.join(localesDir, "en.json"), "utf8"));
+	const localesDir = outDirArg ? path.resolve(outDirArg) : path.join(process.cwd(), "static", "locales");
+	fs.mkdirSync(localesDir, { recursive: true });
+	const builtinLocalesDir = path.join(process.cwd(), "static", "locales");
+	const enTemplate = JSON.parse(fs.readFileSync(path.join(builtinLocalesDir, "en.json"), "utf8"));
 
 	for (const target of targets) {
 		const outFile = path.join(localesDir, `${target.code}.json`);

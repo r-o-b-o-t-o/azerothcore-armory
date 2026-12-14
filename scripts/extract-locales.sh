@@ -4,6 +4,7 @@ set -euo pipefail
 WOW_DIR=""
 DBC_DIR=""
 LOCALES=""
+OUT_DIR=""
 LIST_ONLY=0
 
 while [[ $# -gt 0 ]]; do
@@ -11,9 +12,10 @@ while [[ $# -gt 0 ]]; do
     --wow-dir) WOW_DIR="$2"; shift 2 ;;
     --dbc-dir) DBC_DIR="$2"; shift 2 ;;
     --locales) LOCALES="$2"; shift 2 ;;
+    --out-dir) OUT_DIR="$2"; shift 2 ;;
     --list) LIST_ONLY=1; shift ;;
     -h|--help)
-      echo "Usage: $0 [--wow-dir <WoW-Data-Dir>] [--dbc-dir <DBC-Dir>] [--locales de,fr] [--list]"
+      echo "Usage: $0 [--wow-dir <WoW-Data-Dir>] [--dbc-dir <DBC-Dir>] [--locales de,fr] [--out-dir <path>] [--list]"
       exit 0
       ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
@@ -78,7 +80,19 @@ if [[ -n "$WOW_DIR" ]]; then
       done
     done
     DBC_DIR="$TMP_DBC"
-  elif docker image inspect aowow-mpq-extractor:latest >/dev/null 2>&1; then
+  elif command -v docker >/dev/null 2>&1; then
+    MPQ_IMAGE=""
+    if docker image inspect armory-mpq-extractor:latest >/dev/null 2>&1; then
+      MPQ_IMAGE="armory-mpq-extractor:latest"
+    elif docker image inspect "$MPQ_IMAGE" >/dev/null 2>&1; then
+      MPQ_IMAGE="aowow-mpq-extractor:latest"
+    elif [[ -f docker/mpq-extractor/Dockerfile ]]; then
+      echo "Building armory-mpq-extractor:latest Docker image..."
+      docker build -t armory-mpq-extractor:latest -f docker/mpq-extractor/Dockerfile docker/mpq-extractor
+      MPQ_IMAGE="armory-mpq-extractor:latest"
+    fi
+  fi
+  if [[ -n "${MPQ_IMAGE:-}" ]]; then
     TMP_DBC=$(mktemp -d)
     for loc in "${AVAILABLE[@]}"; do
       if [[ -n "$LOCALES" ]]; then
@@ -108,6 +122,7 @@ ARGS=()
 [[ -n "$WOW_DIR" && -z "$DBC_DIR" ]] && ARGS+=(--wow-dir "$WOW_DIR")
 [[ -n "$DBC_DIR" ]] && ARGS+=(--dbc-dir "$DBC_DIR")
 [[ -n "$LOCALES" ]] && ARGS+=(--locales "$LOCALES")
+[[ -n "$OUT_DIR" ]] && ARGS+=(--out-dir "$OUT_DIR")
 [[ "$LIST_ONLY" -eq 1 ]] && ARGS+=(--list)
 
 if command -v node >/dev/null 2>&1 && [[ -f build/tools/extractlocales.js ]]; then

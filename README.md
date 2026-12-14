@@ -184,7 +184,7 @@ Other useful npm scripts:
 * `npm run clean`: cleans the build directory
 * `npm run watch`: watches for changes and rebuilds automatically, useful for development
 * `npm run cleardata`: clears the data downloaded for the 3D model viewer
-* `./scripts/extract-locales.sh [--wow-dir <path>] [--dbc-dir <path>] [--locales de,fr] [--list]` (or `npm run extract-locales`): extracts class, race, talent tree, profession/skill (`SkillLine.dbc`), achievement (`Achievement.dbc`), and recipe (`Spell.dbc`) translations from local WoW MPQ/DBC files into `static/locales/`
+* `./scripts/extract-locales.sh [--wow-dir <path>] [--dbc-dir <path>] [--locales de,fr] [--out-dir <path>] [--list]` (or `npm run extract-locales`): extracts class, race, talent tree, profession/skill (`SkillLine.dbc`), achievement (`Achievement.dbc`), and recipe (`Spell.dbc`) translations from local WoW MPQ/DBC files into `static/locales/`
 
 ### Localization (i18n)
 
@@ -202,7 +202,7 @@ To generate localization files from your own localized 3.3.5a WoW client MPQs or
    ```sh
    ./scripts/extract-locales.sh --wow-dir /path/to/WoW/Data --locales fr,es,ru
    ```
-   *(Uses `MPQExtractor` from `PATH` or automatically falls back to the `aowow-mpq-extractor:latest` Docker image. If you already extracted DBC files, pass `--dbc-dir /path/to/dbc` instead.)*
+   *(Uses `MPQExtractor` from `PATH` or automatically builds and runs `docker/mpq-extractor/Dockerfile` via Docker. If you already extracted DBC files, pass `--dbc-dir /path/to/dbc` instead.)*
 3. **Translate remaining UI labels:**
    The script creates `static/locales/<lang>.json`, `achievements-<lang>.json`, and `recipes-<lang>.json`, pre-populating all `ChrClasses`, `ChrRaces`, `TalentTab`, `Achievement_Category`, `SkillLine`, `Achievement`, and recipe `Spell` names from your client while copying the English UI keys (`nav`, `common`, `character`, `professions`, `recipes`, `datatables`) as templates you can translate directly in `<lang>.json`.
 
