@@ -119,6 +119,7 @@ I also noticed that such a tool was frequently requested in the AzerothCore Disc
 3. Configure the application: copy `config.default.json` to `config.json` or `.env.example` to `.env` and edit the resulting file.  
 	See the [Configuration Reference](#configuration-reference) below for a description of all values.
 4. Download the model viewer's data from the [Releases](https://github.com/r-o-b-o-t-o/azerothcore-armory/releases) page and extract it to the `data/` directory.
+5. *(Optional)* The repository already includes `SkillLine_3.3.5_12340.csv`, `SkillLineAbility_3.3.5_12340.csv`, and `SkillRaceClassInfo_3.3.5_12340.csv` in the `data/` directory for the professions and recipe search pages. You can also regenerate them from your 3.3.5a client/server `.dbc` files after `npm run build` using `npm run exportdbc -- <path-to-dbc-folder>`.
 
 ### Configuration Reference
 
@@ -128,6 +129,10 @@ I also noticed that such a tool was frequently requested in the AzerothCore Disc
 | config.json                    | .env                                               | Type                          | Default value                              | Description                                                                                                                                                                                            |
 |--------------------------------|----------------------------------------------------|-------------------------------|--------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `aowowUrl`                     | `ACORE_ARMORY_AOWOW_URL`                           | String                        | `"https://wowgaming.altervista.org/aowow"` | The URL of the AoWoW database to use for tooltips and links                                                                                                                                            |
+| `aowowLocales` | `ACORE_ARMORY_AOWOW_LOCALES__<LANG>` | Object | `{}` | Optional per-language AoWoW/Wowhead URLs (e.g. `{"de": "https://wowgaming.altervista.org/aowow"}`) |
+| `aowowFallbackLanguage` | `ACORE_ARMORY_AOWOW_FALLBACK_LANGUAGE` | String | `"en"` | Fallback language key in `aowowLocales` before falling back to `aowowUrl` |
+| `aowowUseLocaleParam` | `ACORE_ARMORY_AOWOW_USE_LOCALE_PARAM` | Boolean | `true` | Appends `&domain=<lang>` to AoWoW links when no dedicated URL is set in `aowowLocales` |
+| `defaultLanguage` | `ACORE_ARMORY_DEFAULT_LANGUAGE` | String | `"en"` | Default UI language when the visitor's browser language is not installed |
 | `websiteUrl`                   | `ACORE_ARMORY_WEBSITE_URL`                         | String                        | `"https://mywebsite.com"`                  | Your website's URL. Used to redirect to the homepage on error pages                                                                                                                                    |
 | `websiteName`                  | `ACORE_ARMORY_WEBSITE_NAME`                        | String                        | `"My Website"`                             | Your website's name. Displayed in the redirect button on error pages                                                                                                                                   |
 | `websiteRoot`                  | `ACORE_ARMORY_WEBSITE_ROOT`                        | String                        | `""`                                       | The root of your armory's URL. If your armory is hosted on, for example,   `http://mywebsite.com/azerothcore-armory`, the `websiteRoot` value should be   `"/azerothcore-armory"`                      |
@@ -179,6 +184,27 @@ Other useful npm scripts:
 * `npm run clean`: cleans the build directory
 * `npm run watch`: watches for changes and rebuilds automatically, useful for development
 * `npm run cleardata`: clears the data downloaded for the 3D model viewer
+* `./scripts/extract-locales.sh [--wow-dir <path>] [--dbc-dir <path>] [--locales de,fr] [--out-dir <path>] [--list]` (or `npm run extract-locales`): extracts class, race, talent tree, profession/skill (`SkillLine.dbc`), achievement (`Achievement.dbc`), and recipe (`Spell.dbc`) translations from local WoW MPQ/DBC files into `static/locales/`
+
+### Localization (i18n)
+
+Translation files are located in `static/locales/<lang>.json` (e.g. `en.json`, `de.json`), alongside optional dataset dictionaries `achievements-<lang>.json` and `recipes-<lang>.json`. English and German (`en`, `de`) are bundled out of the box. The language selector is only displayed when more than one language is installed, and the user's choice is persisted in `localStorage` without cookies or URL parameters.
+
+#### Generating Translations for Additional Languages (`fr`, `es`, `es-mx`, `ru`, `ko`, `zh-cn`, `zh-tw`)
+
+To generate localization files from your own localized 3.3.5a WoW client MPQs or extracted DBC files:
+
+1. **Detect available client locales:**
+   ```sh
+   ./scripts/extract-locales.sh --wow-dir /path/to/WoW/Data --list
+   ```
+2. **Extract DBC strings into `static/locales/`:**
+   ```sh
+   ./scripts/extract-locales.sh --wow-dir /path/to/WoW/Data --locales fr,es,ru
+   ```
+   *(Uses `MPQExtractor` from `PATH` or automatically builds and runs `docker/mpq-extractor/Dockerfile` via Docker. If you already extracted DBC files, pass `--dbc-dir /path/to/dbc` instead.)*
+3. **Translate remaining UI labels:**
+   The script creates `static/locales/<lang>.json`, `achievements-<lang>.json`, and `recipes-<lang>.json`, pre-populating all `ChrClasses`, `ChrRaces`, `TalentTab`, `Achievement_Category`, `SkillLine`, `Achievement`, and recipe `Spell` names from your client while copying the English UI keys (`nav`, `common`, `character`, `professions`, `recipes`, `datatables`) as templates you can translate directly in `<lang>.json`.
 
 ### With Docker
 
@@ -258,6 +284,7 @@ This repository is used in production over at [ChromieCraft](https://www.chromie
 	- [X] Talent trees, including glyphs and dual spec support
 	- [X] Achievements
 	- [X] PvP statistics, including arena teams
+	- [X] Professions and learned recipes, with live filtering
 	- [ ] Statistics (from the achievements panel in-game)
 	- [ ] Reputations
 	- [ ] Stats (from the character sheet, i.e. health, mana, etc)
@@ -269,6 +296,7 @@ This repository is used in production over at [ChromieCraft](https://www.chromie
 - [ ] PvE ladder
 - [ ] PvP ladder
 - [X] Arena ladder
+- [X] Realm-wide recipe search by crafter
 - [ ] Achievements ladder
 
 See the [open issues](https://github.com/r-o-b-o-t-o/azerothcore-armory/issues) for a list of suggested features and known issues.

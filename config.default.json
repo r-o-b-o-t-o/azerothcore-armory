@@ -1,5 +1,9 @@
 {
 	"aowowUrl": "https://wowgaming.altervista.org/aowow",
+	"aowowLocales": {},
+	"aowowFallbackLanguage": "en",
+	"aowowUseLocaleParam": true,
+	"defaultLanguage": "en",
 	"websiteUrl": "https://mywebsite.com",
 	"websiteName": "My Website",
 	"websiteRoot": "",

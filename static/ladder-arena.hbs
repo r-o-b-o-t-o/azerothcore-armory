@@ -2,15 +2,15 @@
 <link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/ladder-arena.css">
 {{> datatables}}
 
-<h1 class="title is-size-1">Arena Ladder</h1>
+<h1 class="title is-size-1" data-i18n="nav.arenaLadder">Arena Ladder</h1>
 
-<a href="{{websiteRoot}}/">Armory</a>&emsp;
+<a href="{{websiteRoot}}/" data-i18n="nav.armory">Armory</a>&emsp;
 
 <br><br>
 
 {{#if (not (equalsLength realms 1))}}
 <div id="select-realm-container">
-	<span class="realm-label">Realm:</span>
+	<span class="realm-label" data-i18n="common.realm">Realm:</span>
 	<div class="select">
 		<select id="select-realm">
 			{{#each realms}}
@@ -29,7 +29,7 @@
 </div>
 {{else}}
 <div id="select-arena-type-container">
-	<span class="arena-type-label">Type:</span>
+	<span class="arena-type-label" data-i18n="common.type">Type:</span>
 	<div class="select">
 		<select id="select-arena-type">
 			<option value="2">2v2</option>
@@ -45,10 +45,10 @@
 <table id="results" class="stripe hover row-border">
 	<thead>
 		<tr>
-			<th>Name</th>
-			<th>Rating</th>
-			<th>Wins</th>
-			<th>Losses</th>
+			<th data-i18n="common.name">Name</th>
+			<th data-i18n="common.rating">Rating</th>
+			<th data-i18n="common.wins">Wins</th>
+			<th data-i18n="common.losses">Losses</th>
 		</tr>
 	</thead>
 	<tbody></tbody>
@@ -64,6 +64,7 @@
 
 		dt = $("#results").DataTable({
 			processing: true,
+			language: armoryI18n.dtLanguage(),
 			serverSide: true,
 			searchDelay: 800,
 			ajax: {

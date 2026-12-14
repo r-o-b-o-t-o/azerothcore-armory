@@ -7,7 +7,7 @@
 {{> datatables}}
 {{> emblems}}
 
-<a href="{{websiteRoot}}/">Back to Armory</a>
+<a href="{{websiteRoot}}/" data-i18n="nav.backToArmory">Back to Armory</a>
 <br><br>
 
 <div id="guild-header">
@@ -22,20 +22,20 @@
 		<div class="char-name title is-size-3">&lt;{{name}}&gt;</div>
 		<div class="is-size-5">
 			<div>
-				Guild Master: <a href="{{websiteRoot}}/character/{{realm}}/{{leader}}">{{leader}}</a>
+				<span data-i18n="common.guildMaster">Guild Master:</span> <a href="{{websiteRoot}}/character/{{realm}}/{{leader}}">{{leader}}</a>
 			</div>
 			<div>
-				{{membersCount}} members
+				{{membersCount}} <span data-i18n="common.membersCount">members</span>
 			</div>
 			{{#eq faction 1}}
 			<div class="faction">
 				<img class="logo" src="{{websiteRoot}}/img/PlusManz-Alliance.png">
-				<span>Alliance</span>
+				<span data-i18n="common.alliance">Alliance</span>
 			</div>
 			{{else}}
 			<div class="faction">
 				<img class="logo" src="{{websiteRoot}}/img/PlusManz-Horde.png">
-				<span>Horde</span>
+				<span data-i18n="common.horde">Horde</span>
 			</div>
 			{{/eq}}
 		</div>
@@ -47,12 +47,12 @@
 <table id="members" class="stripe hover row-border">
 	<thead>
 		<tr>
-			<th>Name</th>
-			<th>Rank</th>
-			<th>Level</th>
-			<th>Class</th>
-			<th>Race</th>
-			<th>Online</th>
+			<th data-i18n="common.name">Name</th>
+			<th data-i18n="common.rank">Rank</th>
+			<th data-i18n="common.level">Level</th>
+			<th data-i18n="common.class">Class</th>
+			<th data-i18n="common.race">Race</th>
+			<th data-i18n="common.online">Online</th>
 		</tr>
 	</thead>
 	<tbody></tbody>
@@ -64,6 +64,7 @@
 
 		dt = $("#members").DataTable({
 			processing: true,
+			language: armoryI18n.dtLanguage(),
 			serverSide: true,
 			searchDelay: 800,
 			ajax: {

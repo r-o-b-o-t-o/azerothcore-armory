@@ -18,3 +18,5 @@ config.json
 
 # IDEs
 .vscode/
+static/locales/achievements-*.json
+static/locales/recipes-*.json

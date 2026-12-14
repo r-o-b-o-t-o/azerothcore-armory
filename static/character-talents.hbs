@@ -1,7 +1,7 @@
 <link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/character-talents.css">
 {{> icons }}
 <script type="application/javascript">
-	const aowow_tooltips = { "renamelinks": true, };
+	window.aowow_tooltips = { "renamelinks": true, };
 </script>
 
 {{> character-header }}
@@ -28,20 +28,20 @@
 </div>
 
 <div id="spec-links" class="is-size-4">
-	<a href="#0" id="link-spec-0" class="is-block-touch">Primary specialization</a>
+	<a href="#0" id="link-spec-0" class="is-block-touch" data-i18n="character.primarySpec">Primary specialization</a>
 	<span class="is-hidden-touch">&ensp;|&ensp;</span>
-	<a href="#1" id="link-spec-1" class="is-block-touch">Secondary specialization</a>
+	<a href="#1" id="link-spec-1" class="is-block-touch" data-i18n="character.secondarySpec">Secondary specialization</a>
 </div>
 
 <div id="talents-spec-0" class="columns talents-spec is-multiline has-text-centered">
 	<div class="column is-one-quarter-desktop">
-		<span class="is-size-4">Glyphs</span>
+		<span class="is-size-4" data-i18n="character.glyphs">Glyphs</span>
 		<div class="glyphs"></div>
 	</div>
 </div>
 <div id="talents-spec-1" class="columns talents-spec is-multiline has-text-centered hidden">
 	<div class="column is-one-quarter-desktop">
-		<span class="is-size-4">Glyphs</span>
+		<span class="is-size-4" data-i18n="character.glyphs">Glyphs</span>
 		<div class="glyphs"></div>
 	</div>
 </div>
@@ -77,7 +77,7 @@
 				$talent.removeAttr("id");
 				$talent.find(".icon").css("background-image", `url("{{aowow}}/static/images/wow/icons/medium/${spell.icon}.jpg")`);
 				const rank = spell.id in learnedTalents ? (learnedTalents[spell.id].rank - 1) : 0;
-				$talent.find("a").attr("href", `{{aowow}}/?spell=${spell["spellRank" + rank]}`);
+				$talent.find("a").attr("href", armoryI18n.aowowLink(`?spell=${spell["spellRank" + rank]}`));
 				$talent.data("id", spell.id);
 
 				if (spell.id in learnedTalents) {
@@ -194,7 +194,7 @@
 						.removeAttr("id")
 						.appendTo($spec);
 					$tree.find(".header .image").attr("src", `{{aowow}}/static/images/wow/icons/medium/${tree.icon}.jpg`);
-					$tree.find(".header .name").text(tree.name);
+					$tree.find(".header .name").text(armoryI18n.t(`talentTabs.${tree.name}`, tree.name));
 
 					createTree(tree, learned, $tree[0]);
 				}
@@ -208,7 +208,7 @@
 				const $glyphs = $spec.find(".glyphs");
 				for (const spell of talentsData.glyphs[spec]) {
 					const $a = $("<a>");
-					$a.attr("href", `{{aowow}}?spell=${spell}`);
+					$a.attr("href", armoryI18n.aowowLink(`?spell=${spell}`));
 					$glyphs.append($a);
 					$glyphs.append("<br>");
 				}
@@ -230,7 +230,7 @@
 			}
 
 			$("<script>")
-				.attr("src", "{{aowow}}/static/widgets/power.js")
+				.attr("src", armoryI18n.aowowPowerScriptUrl())
 				.appendTo("body");
 		}
 		main();
