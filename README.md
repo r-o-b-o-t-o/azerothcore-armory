@@ -184,11 +184,27 @@ Other useful npm scripts:
 * `npm run clean`: cleans the build directory
 * `npm run watch`: watches for changes and rebuilds automatically, useful for development
 * `npm run cleardata`: clears the data downloaded for the 3D model viewer
-* `./scripts/extract-locales.sh [--wow-dir <path>] [--dbc-dir <path>] [--locales de,fr] [--list]` (or `npm run extractlocales`): extracts class, race, talent tree, and achievement translations from local WoW MPQ/DBC files into `static/locales/`
+* `./scripts/extract-locales.sh [--wow-dir <path>] [--dbc-dir <path>] [--locales de,fr] [--list]` (or `npm run extract-locales`): extracts class, race, talent tree, profession/skill (`SkillLine.dbc`), achievement (`Achievement.dbc`), and recipe (`Spell.dbc`) translations from local WoW MPQ/DBC files into `static/locales/`
 
 ### Localization (i18n)
 
-Translation files are located in `static/locales/<lang>.json` (e.g. `en.json`, `de.json`). Additional languages can be installed by placing a `<lang>.json` file in `static/locales/`. The language selector is only displayed when more than one language is installed, and the user's choice is persisted in `localStorage` without cookies or URL parameters.
+Translation files are located in `static/locales/<lang>.json` (e.g. `en.json`, `de.json`), alongside optional dataset dictionaries `achievements-<lang>.json` and `recipes-<lang>.json`. English and German (`en`, `de`) are bundled out of the box. The language selector is only displayed when more than one language is installed, and the user's choice is persisted in `localStorage` without cookies or URL parameters.
+
+#### Generating Translations for Additional Languages (`fr`, `es`, `es-mx`, `ru`, `ko`, `zh-cn`, `zh-tw`)
+
+To generate localization files from your own localized 3.3.5a WoW client MPQs or extracted DBC files:
+
+1. **Detect available client locales:**
+   ```sh
+   ./scripts/extract-locales.sh --wow-dir /path/to/WoW/Data --list
+   ```
+2. **Extract DBC strings into `static/locales/`:**
+   ```sh
+   ./scripts/extract-locales.sh --wow-dir /path/to/WoW/Data --locales fr,es,ru
+   ```
+   *(Uses `MPQExtractor` from `PATH` or automatically falls back to the `aowow-mpq-extractor:latest` Docker image. If you already extracted DBC files, pass `--dbc-dir /path/to/dbc` instead.)*
+3. **Translate remaining UI labels:**
+   The script creates `static/locales/<lang>.json`, `achievements-<lang>.json`, and `recipes-<lang>.json`, pre-populating all `ChrClasses`, `ChrRaces`, `TalentTab`, `Achievement_Category`, `SkillLine`, `Achievement`, and recipe `Spell` names from your client while copying the English UI keys (`nav`, `common`, `character`, `professions`, `recipes`, `datatables`) as templates you can translate directly in `<lang>.json`.
 
 ### With Docker
 

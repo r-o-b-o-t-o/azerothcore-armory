@@ -13,7 +13,8 @@
     "fetchdata": "node build/tools/fetchdata.js",
     "cleardata": "rimraf data/bone data/meta data/mo3 data/textures",
     "extractlocales": "node build/tools/extractlocales.js",
-    "exportdbc": "node build/tools/exportdbc.js"
+    "exportdbc": "node build/tools/exportdbc.js",
+    "extract-locales": "bash scripts/extract-locales.sh"
   },
   "author": "https://github.com/r-o-b-o-t-o",
   "homepage": "https://github.com/r-o-b-o-t-o/azerothcore-armory",
