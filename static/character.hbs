@@ -194,7 +194,8 @@
 			}
 
 			viewer?.destroy();
-			viewer = new ZamModelViewer(characterModel);
+			// Give the viewer its own copy of the items: its clearSlots method also drops unrelated items from the array
+			viewer = new ZamModelViewer({ ...characterModel, items: [...characterModel.items] });
 			const isLoadedInterval = setInterval(() => {
 				if (viewer.method("isLoaded")) {
 					clearInterval(isLoadedInterval);
@@ -206,7 +207,8 @@
 		function setSlotVisible(slot, visible) {
 			if (visible) {
 				const transmogged = !$("#cb-hide-transmogs").prop("checked");
-				const items = transmogged ? charData.characterModelTransmogs : charData.characterModelItems;
+				// characterModelTransmogs is undefined if the transmog module is disabled
+				const items = (transmogged && charData.characterModelTransmogs) || charData.characterModelItems;
 				const item = items.find(([sl, appearance]) => sl === slot);
 				if (item !== undefined) {
 					if (item[1] === -1) {
@@ -222,7 +224,10 @@
 
 		function clearSlots(slots) {
 			viewer.method("clearSlots", slots.join(","));
+			// The external viewer does not refresh the model's geometry in clearSlots, only in setItems
+			viewer.method("setItems", [[]]);
 			characterModel.items = characterModel.items.filter(item => !slots.includes(item[0]));
+			updateViewerOptions();
 		}
 
 		function setItems(items) {
@@ -236,6 +241,15 @@
 
 			characterModel.items = characterModel.items.filter(item => !items.some(item2 => item[0] === item2[0]));
 			characterModel.items.push(...items);
+			updateViewerOptions();
+		}
+
+		function updateViewerOptions() {
+			// The viewer equips the items from its options while it loads, so they have to match the checkboxes until then.
+			// The options are null after the viewer is destroyed.
+			if (viewer.options) {
+				viewer.options.items = [...characterModel.items];
+			}
 		}
 
 		function createItemSlot(item, invSlot, icon, quality, rel, container) {
