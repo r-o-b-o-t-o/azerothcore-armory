@@ -5,6 +5,7 @@ import { Armory } from "../Armory";
 import { IRealmConfig } from "../Config";
 import { IEmblem, Utils } from "../Utils";
 import { ICustomizationOptionData } from "../data/CharacterCustomization";
+import { ExternalItemModels } from "../data/ExternalItemModels";
 import { IAchievement as IAchievementDbc } from "../data/DbcReader";
 
 interface ICharacterData {
@@ -110,6 +111,7 @@ export class CharacterController {
 	private mountSpells: number[];
 	private mountBySpellId: { [key: number]: IMount };
 	private achievementById: { [key: number]: IAchievementDbc };
+	private externalItemModels = new ExternalItemModels();
 
 	public constructor(armory: Armory) {
 		this.armory = armory;
@@ -443,41 +445,65 @@ export class CharacterController {
 				item.itemEntry !== 5976, // filter out Guild Tabard (displays blank otherwise)
 		);
 
-		const items: number[][] = [];
-		for (const equipment of visibleEquipment) {
-			const modifiedAppearance = await this.armory.dbc.itemModifiedAppearance().find((row) => row.itemId === equipment.itemEntry);
-			if (modifiedAppearance === undefined) {
-				continue;
-			}
-			let appearance = await this.armory.dbc.itemAppearance().find((row) => row.id === modifiedAppearance.itemAppearanceId);
-			if (appearance === undefined) {
-				continue;
-			}
-			appearance = { ...appearance };
-
-			let invType = this.itemInventoryTypes[equipment.itemEntry];
-			items.push([invType, appearance.itemDisplayInfoId]);
-
-			if (transmogOut !== undefined) {
-				if (equipment.transmog !== undefined) {
+		const models = await Promise.all(
+			visibleEquipment.map(async (equipment) => {
+				const model = await this.getItemModel(equipment.itemEntry);
+				let transmog = model;
+				if (model !== undefined && transmogOut !== undefined && equipment.transmog) {
 					if (equipment.transmog === 1) {
-						appearance.itemDisplayInfoId = -1; // Hidden gear piece from transmog
+						transmog = [model[0], -1]; // Hidden gear piece from transmog
 					} else {
-						const modifiedAppearance = await this.armory.dbc.itemModifiedAppearance().find((row) => row.itemId === equipment.transmog);
-						if (modifiedAppearance !== undefined) {
-							const tmogAppearance = await this.armory.dbc.itemAppearance().find((row) => row.id === modifiedAppearance.itemAppearanceId);
-							if (tmogAppearance !== undefined) {
-								appearance = tmogAppearance;
-								invType = this.itemInventoryTypes[equipment.transmog];
-							}
-						}
+						transmog = (await this.getItemModel(equipment.transmog)) ?? model;
 					}
 				}
-				transmogOut.push([invType, appearance.itemDisplayInfoId]);
+				return { model, transmog };
+			}),
+		);
+
+		const items: number[][] = [];
+		for (const { model, transmog } of models) {
+			if (model === undefined) {
+				continue;
 			}
+			items.push(model);
+			transmogOut?.push(transmog);
 		}
 
 		return items;
+	}
+
+	// Returns the inventory type and the display id of an item for the model viewer
+	private async getItemModel(itemEntry: number): Promise<[number, number] | undefined> {
+		const modifiedAppearance = await this.armory.dbc.itemModifiedAppearance().find((row) => row.itemId === itemEntry);
+		const appearance =
+			modifiedAppearance && (await this.armory.dbc.itemAppearance().find((row) => row.id === modifiedAppearance.itemAppearanceId));
+		const model: [number, number] | undefined = appearance && [this.itemInventoryTypes[itemEntry], appearance.itemDisplayInfoId];
+
+		const externalViewer = this.armory.config.externalModelViewer;
+		if (!externalViewer?.enabled) {
+			return model;
+		}
+
+		// The external host might only have the model under the item's original 3.3.5 inventory type and display id
+		const item = await this.armory.dbc.item().find((row) => row.id === itemEntry);
+		if (item === undefined) {
+			return model;
+		}
+		if (model === undefined) {
+			return [item.inventoryType, item.displayInfoId];
+		}
+		// The path of a weapon does not contain its type, and the original type could show a transmog in the wrong hand
+		const inventoryType = item.classId === 2 ? model[0] : item.inventoryType;
+		if (inventoryType === model[0] && item.displayInfoId === model[1]) {
+			return model;
+		}
+		try {
+			const available = await this.externalItemModels.isAvailable(externalViewer.dataUrl, model[0], model[1]);
+			return available ? model : [inventoryType, item.displayInfoId];
+		} catch (err) {
+			this.armory.logger.warn(`Could not check the external model of item ${itemEntry}: ${err.message}`);
+			return model;
+		}
 	}
 
 	private parseEnchantmentsString(enchantments: string): number[] {
