@@ -65,11 +65,15 @@ export class Armory {
 
 		this.logger.info("Loading config...");
 		this.config = await Config.load(this.logger);
+		const externalViewer = this.config.externalModelViewer;
+		if (externalViewer?.enabled && !(externalViewer.scriptUrl && externalViewer.dataUrl)) {
+			throw new Error("externalModelViewer is enabled but its scriptUrl or dataUrl is missing from the config");
+		}
 		this.logger.info("Loading data files...");
 		if (this.config.loadDbcs) {
 			await this.dbc.loadAllFiles();
 		}
-		if (!this.config.externalModelViewer?.enabled) {
+		if (!externalViewer?.enabled) {
 			await this.characterCustomization.loadData();
 		}
 

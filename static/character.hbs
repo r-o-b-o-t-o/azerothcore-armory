@@ -100,7 +100,6 @@
 
 		window.WH = {
 			// Only used by the external viewer
-			defaultAnimation: "Stand",
 			WebP: { getImageExtension: () => ".webp" },
 			//debug: console.log,
 			debug: () => { },
@@ -121,7 +120,12 @@
 		};
 		const genders = ["male", "female"];
 
-		if (Cookies.get("disable-3d-viewer") === "1") {
+		// Undefined if the script could not be loaded, for example when the external host is down
+		const ZamModelViewer = window.ZamModelViewer;
+		if (!ZamModelViewer) {
+			$("#cb-enable-3d-viewer").prop("disabled", true);
+			$("#3d-viewer-options").hide();
+		} else if (Cookies.get("disable-3d-viewer") === "1") {
 			$("#3d-viewer-options").hide();
 		} else {
 			$("#cb-enable-3d-viewer").prop("checked", true);
@@ -185,7 +189,7 @@
 
 		let viewer;
 		function createViewer() {
-			if (Cookies.get("disable-3d-viewer") === "1") {
+			if (!ZamModelViewer || Cookies.get("disable-3d-viewer") === "1") {
 				return;
 			}
 
@@ -414,7 +418,7 @@
 		};
 
 		const characterModel = {
-			type: ZamModelViewer.WOW,
+			type: ZamModelViewer?.WOW,
 			contentPath: {{{ JSONstringify contentPath }}},
 			container: $model,
 			hd: true,
@@ -430,11 +434,11 @@
 			items: (charData.characterModelTransmogs ?? charData.characterModelItems)
 				.filter(item => !((item[0] === 1 && hideHelm) || (item[0] === 16 && hideCloak)) && item[1] !== -1),
 			models: {
-				type: ZamModelViewer.Wow.Types.CHARACTER,
+				type: ZamModelViewer?.Wow.Types.CHARACTER,
 				id: charData.externalModelId ?? `${races[charData.race]}${genders[charData.gender]}`,
 			},
 			mount: {
-				type: ZamModelViewer.Wow.Types.NPC,
+				type: ZamModelViewer?.Wow.Types.NPC,
 				id: 0,
 			},
 		};

@@ -12,7 +12,7 @@ export interface ICustomizationOptionData {
 
 export class CharacterCustomization {
 	private data: { [key: number]: { [key: number]: unknown } };
-	private externalOptions: { [modelId: number]: ICustomizationOptionData[] } = {};
+	private externalOptions: { [modelId: number]: Promise<ICustomizationOptionData[]> } = {};
 
 	public async loadData(): Promise<void> {
 		this.data = {};
@@ -34,15 +34,26 @@ export class CharacterCustomization {
 		return this.data[race][gender];
 	}
 
-	public async getExternalOptions(dataUrl: string, modelId: number): Promise<ICustomizationOptionData[]> {
+	public getExternalOptions(dataUrl: string, modelId: number): Promise<ICustomizationOptionData[]> {
 		if (this.externalOptions[modelId] === undefined) {
-			const url = `${dataUrl}meta/charactercustomization/${modelId}.json`;
-			const response = await fetch(url, { timeout: 5000 });
-			if (!response.ok) {
-				throw new Error(`${url} returned status ${response.status}`);
-			}
-			this.externalOptions[modelId] = (await response.json()).Options;
+			const request = this.fetchExternalOptions(dataUrl, modelId);
+			this.externalOptions[modelId] = request;
+			// Failures are kept for a minute, otherwise every page view waits for the timeout while the host is down
+			request.catch(() => setTimeout(() => delete this.externalOptions[modelId], 60 * 1000));
 		}
 		return this.externalOptions[modelId];
+	}
+
+	private async fetchExternalOptions(dataUrl: string, modelId: number): Promise<ICustomizationOptionData[]> {
+		const url = `${dataUrl}meta/charactercustomization/${modelId}.json`;
+		const response = await fetch(url, { timeout: 5000 });
+		if (!response.ok) {
+			throw new Error(`${url} returned status ${response.status}`);
+		}
+		const options = (await response.json())?.Options;
+		if (!Array.isArray(options)) {
+			throw new Error(`${url} has no customization options`);
+		}
+		return options;
 	}
 }
