@@ -7,7 +7,11 @@
 	};
 </script>
 
+{{#if externalViewerScriptUrl}}
+<script type="application/javascript" src="{{externalViewerScriptUrl}}"></script>
+{{else}}
 <script type="application/javascript" src="{{websiteRoot}}/js/viewer.min.js"></script>
+{{/if}}
 
 {{> character-header }}
 
@@ -95,6 +99,9 @@
 		const $mountTemplate = $("#mount-template").detach().removeAttr("id");
 
 		window.WH = {
+			// Only used by the external viewer
+			defaultAnimation: "Stand",
+			WebP: { getImageExtension: () => ".webp" },
 			//debug: console.log,
 			debug: () => { },
 		};
@@ -408,7 +415,7 @@
 
 		const characterModel = {
 			type: ZamModelViewer.WOW,
-			contentPath: "{{ contentPath }}",
+			contentPath: {{{ JSONstringify contentPath }}},
 			container: $model,
 			hd: true,
 			aspect: $model.outerWidth() / $model.outerHeight(),
@@ -424,7 +431,7 @@
 				.filter(item => !((item[0] === 1 && hideHelm) || (item[0] === 16 && hideCloak)) && item[1] !== -1),
 			models: {
 				type: ZamModelViewer.Wow.Types.CHARACTER,
-				id: `${races[charData.race]}${genders[charData.gender]}`,
+				id: charData.externalModelId ?? `${races[charData.race]}${genders[charData.gender]}`,
 			},
 			mount: {
 				type: ZamModelViewer.Wow.Types.NPC,

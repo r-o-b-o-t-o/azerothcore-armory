@@ -69,7 +69,9 @@ export class Armory {
 		if (this.config.loadDbcs) {
 			await this.dbc.loadAllFiles();
 		}
-		await this.characterCustomization.loadData();
+		if (!this.config.externalModelViewer?.enabled) {
+			await this.characterCustomization.loadData();
+		}
 
 		this.logger.info("Connecting to databases...");
 		this.worldDb = createPool(this.config.worldDatabase);

@@ -4,6 +4,7 @@ import { RowDataPacket } from "mysql2/promise";
 import { Armory } from "../Armory";
 import { IRealmConfig } from "../Config";
 import { IEmblem, Utils } from "../Utils";
+import { ICustomizationOptionData } from "../data/CharacterCustomization";
 import { IAchievement as IAchievementDbc } from "../data/DbcReader";
 
 interface ICharacterData {
@@ -199,7 +200,11 @@ export class CharacterController {
 		}
 
 		const equipmentData = await this.getEquipmentData(realmName, charData.guid);
-		const customization = this.getCustomizationOptions(charData);
+		const externalViewer = this.armory.config.externalModelViewer?.enabled ? this.armory.config.externalModelViewer : undefined;
+		const externalModelId = externalViewer ? charData.race * 2 - 1 + charData.gender : undefined;
+		const customization = externalViewer
+			? await this.getExternalCustomizationOptions(externalViewer.dataUrl, externalModelId, charData)
+			: this.getCustomizationOptions(charData);
 		const equipment = equipmentData.map((row) => {
 			row.icon = this.itemIcons[row.itemEntry];
 			row.gems = this.getGemsFromEnchantments(row.enchantments as string);
@@ -210,15 +215,22 @@ export class CharacterController {
 		const transmogs: number[][] = this.armory.config.transmogModule ? [] : undefined;
 		const characterModelItems = await this.getModelViewerItems(equipmentData, charData.class, transmogs);
 
+		let contentPath = this.armory.config.useZamCdn ? "https://wow.zamimg.com/modelviewer/live/" : this.armory.config.websiteRoot + "/data/";
+		if (externalViewer) {
+			contentPath = externalViewer.dataUrl;
+		}
+
 		res.render("character.hbs", {
 			title: `Armory - ${charData.name}`,
 			...this.makeSharedDataObject(realm, charData),
-			contentPath: this.armory.config.useZamCdn ? "https://wow.zamimg.com/modelviewer/live/" : this.armory.config.websiteRoot + "/data/",
+			contentPath,
+			externalViewerScriptUrl: externalViewer?.scriptUrl,
 			data: {
 				race: charData.race,
 				gender: charData.gender,
 				class: charData.class,
 				flags: charData.playerFlags,
+				externalModelId,
 				characterModelItems,
 				characterModelTransmogs: transmogs,
 				customizationOptions: customization,
@@ -487,6 +499,40 @@ export class CharacterController {
 		return this.parseEnchantmentsString(enchantments).filter(
 			(enchant) => enchant in this.enchantSrcItems && !(this.enchantSrcItems[enchant] in this.gemItems) && enchant !== socketBonus,
 		);
+	}
+
+	private async getExternalCustomizationOptions(
+		dataUrl: string,
+		modelId: number,
+		charData: ICharacterData,
+	): Promise<ICustomizationOption[]> {
+		let data: ICustomizationOptionData[];
+		try {
+			data = await this.armory.characterCustomization.getExternalOptions(dataUrl, modelId);
+		} catch (err) {
+			// The viewer falls back to a default appearance
+			this.armory.logger.warn(`Could not load the external character customization data: ${err.message}`);
+			return [];
+		}
+
+		const isTauren = charData.race === 6;
+		const choiceIndexes = {
+			"Skin Color": charData.skin,
+			Face: charData.face,
+			[isTauren ? "Horn Style" : "Hair Style"]: charData.hairStyle,
+			[isTauren ? "Horn Color" : "Hair Color"]: charData.hairColor,
+		};
+
+		const options: ICustomizationOption[] = [];
+		for (const option of data) {
+			// The only other option is the facial feature, its name depends on the race and gender (Facial Hair, Tusks, Earrings...)
+			const index = choiceIndexes[option.Name] ?? charData.facialStyle;
+			const choice = option.Choices.find((choice) => choice.OrderIndex === index);
+			if (choice !== undefined) {
+				options.push({ optionId: option.Id, choiceId: choice.Id });
+			}
+		}
+		return options;
 	}
 
 	private getCustomizationOptions(charData: ICharacterData): ICustomizationOption[] {
