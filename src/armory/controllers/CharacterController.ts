@@ -4,6 +4,7 @@ import { RowDataPacket } from "mysql2/promise";
 import { Armory } from "../Armory";
 import { IRealmConfig } from "../Config";
 import { IEmblem, Utils } from "../Utils";
+import { CalculatorGlyphs } from "../data/CalculatorGlyphs";
 import { ICustomizationOptionData } from "../data/CharacterCustomization";
 import { IAchievement as IAchievementDbc } from "../data/DbcReader";
 
@@ -21,6 +22,7 @@ interface ICharacterData {
 	facialStyle: number;
 	playerFlags: number;
 	online: number;
+	activeTalentGroup: number;
 	guild: string;
 }
 
@@ -47,6 +49,16 @@ interface IMount {
 	creatureDisplayId: number;
 	spell: number;
 	icon: string;
+}
+
+interface IGlyph {
+	spell: number;
+	calculatorIndex: number;
+}
+
+interface ISpecGlyphs {
+	major: IGlyph[];
+	minor: IGlyph[];
 }
 
 interface IAchievement {
@@ -262,9 +274,11 @@ export class CharacterController {
 			title: `Armory - ${charData.name} - Talents`,
 			...this.makeSharedDataObject(realm, charData),
 			data: {
+				class: charData.class,
+				activeTalentGroup: charData.activeTalentGroup,
 				talents: await this.getTalents(realm.name, charData.guid),
 				trees: await this.getTalentTrees(charData.class),
-				glyphs: await this.getGlyphs(realm.name, charData.guid),
+				glyphs: await this.getGlyphs(realm.name, charData.guid, charData.class),
 			},
 		});
 	}
@@ -356,7 +370,7 @@ export class CharacterController {
 		const where = typeof character === "string" ? "LOWER(`characters`.`name`) = LOWER(?)" : "`characters`.`guid` = ?";
 		const [rows] = await this.armory.getCharactersDb(realm.name).query({
 			sql: `
-				SELECT \`characters\`.\`guid\`, \`characters\`.\`name\`, \`race\`, \`class\`, \`gender\`, \`level\`, \`skin\`, \`face\`, \`hairStyle\`, \`hairColor\`, \`facialStyle\`, \`playerFlags\`, \`online\`, \`guild\`.\`name\` AS \`guild\`
+				SELECT \`characters\`.\`guid\`, \`characters\`.\`name\`, \`race\`, \`class\`, \`gender\`, \`level\`, \`skin\`, \`face\`, \`hairStyle\`, \`hairColor\`, \`facialStyle\`, \`playerFlags\`, \`online\`, \`activeTalentGroup\`, \`guild\`.\`name\` AS \`guild\`
 				FROM \`characters\`
 				LEFT JOIN \`guild_member\` ON \`guild_member\`.\`guid\` = \`characters\`.\`guid\`
 				LEFT JOIN \`guild\` ON \`guild\`.\`guildid\` = \`guild_member\`.\`guildid\`
@@ -1043,7 +1057,7 @@ export class CharacterController {
 		return texturePath.toLowerCase().replace("interface\\icons\\", "").replace("interface\\spellbook\\", "").replace(/\.$/, "");
 	}
 
-	private async getGlyphs(realm: string, character: number): Promise<number[][]> {
+	private async getGlyphs(realm: string, character: number, classId: number): Promise<ISpecGlyphs[]> {
 		const [rows] = await this.armory.getCharactersDb(realm).query({
 			sql: `
 				SELECT guid, talentGroup, glyph1, glyph2, glyph3, glyph4, glyph5, glyph6
@@ -1054,16 +1068,32 @@ export class CharacterController {
 			timeout: this.armory.config.dbQueryTimeout,
 		});
 
-		const glyphs: number[][] = [[], []];
-		for (const row of rows as RowDataPacket[]) {
-			const glyphIds = [row.glyph1, row.glyph2, row.glyph3, row.glyph4, row.glyph5, row.glyph6].filter((id) => id !== 0);
+		const calculatorGlyphs = CalculatorGlyphs[classId];
+		const getGroup = async (glyphIds: number[], calculatorIds: number[]): Promise<IGlyph[]> => {
+			const group: IGlyph[] = [];
 			for (const glyphId of glyphIds) {
+				if (!glyphId) {
+					continue;
+				}
 				const glyph = await this.armory.dbc.glyphProperties().find((g) => g.id === glyphId);
 				if (glyph === undefined) {
 					continue;
 				}
-				glyphs[row.talentGroup].push(glyph.spellId);
+				group.push({ spell: glyph.spellId, calculatorIndex: calculatorIds.indexOf(glyphId) });
 			}
+			return group;
+		};
+
+		const glyphs: ISpecGlyphs[] = [
+			{ major: [], minor: [] },
+			{ major: [], minor: [] },
+		];
+		for (const row of rows as RowDataPacket[]) {
+			// The slot decides the type of a glyph. The slots are listed in the order of the in-game glyph panel.
+			glyphs[row.talentGroup] = {
+				major: await getGroup([row.glyph1, row.glyph4, row.glyph6], calculatorGlyphs.major),
+				minor: await getGroup([row.glyph2, row.glyph3, row.glyph5], calculatorGlyphs.minor),
+			};
 		}
 
 		return glyphs;

@@ -100,6 +100,14 @@
 	gap: 14px;
 }
 
+.talents-spec .glyphs-major {
+	margin-bottom: 16px;
+}
+
 #spec-links {
+	margin-bottom: 8px;
+}
+
+#export {
 	margin-bottom: 32px;
 }
