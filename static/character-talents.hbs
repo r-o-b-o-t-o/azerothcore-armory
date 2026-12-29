@@ -27,28 +27,66 @@
 	</div>
 </div>
 
-<div id="spec-links" class="is-size-4">
-	<a href="#0" id="link-spec-0" class="is-block-touch">Primary specialization</a>
+<div id="spec-links" class="is-size-4 is-size-5-mobile">
+	<span class="is-block-touch">
+		<a href="#0" id="link-spec-0">Primary specialization</a>
+	</span>
 	<span class="is-hidden-touch">&ensp;|&ensp;</span>
-	<a href="#1" id="link-spec-1" class="is-block-touch">Secondary specialization</a>
+	<span class="is-block-touch">
+		<a href="#1" id="link-spec-1">Secondary specialization</a>
+	</span>
+</div>
+
+<div id="export">
+	<div id="export-links" class="is-size-5">
+		<a id="export-current" target="_blank" class="is-block-touch">Export current Talents</a>
+		<span class="is-hidden-touch">&ensp;|&ensp;</span>
+		<span id="export-all-container">
+			<a id="export-all" href="#" class="is-block-touch">Export All Talents</a>
+			<span class="is-hidden-touch">&ensp;|&ensp;</span>
+		</span>
+		<label class="checkbox is-block-touch">
+			<input id="cb-include-glyphs" type="checkbox" checked autocomplete="off">
+			Include Glyphs?
+		</label>
+	</div>
+	<div id="export-blocked" class="has-text-warning is-hidden">
+		Your browser blocked a new tab. Allow pop-ups for this site to open both specializations.
+	</div>
 </div>
 
 <div id="talents-spec-0" class="columns talents-spec is-multiline has-text-centered">
 	<div class="column is-one-quarter-desktop">
 		<span class="is-size-4">Glyphs</span>
-		<div class="glyphs"></div>
+		<div class="glyphs">
+			<div class="is-size-5">Major</div>
+			<div class="glyphs-major"></div>
+			<div class="is-size-5">Minor</div>
+			<div class="glyphs-minor"></div>
+		</div>
 	</div>
 </div>
 <div id="talents-spec-1" class="columns talents-spec is-multiline has-text-centered hidden">
 	<div class="column is-one-quarter-desktop">
 		<span class="is-size-4">Glyphs</span>
-		<div class="glyphs"></div>
+		<div class="glyphs">
+			<div class="is-size-5">Major</div>
+			<div class="glyphs-major"></div>
+			<div class="is-size-5">Minor</div>
+			<div class="glyphs-minor"></div>
+		</div>
 	</div>
 </div>
 
 <script type="application/javascript">
 	$(window).on("load", () => {
 		const talentsData = {{{JSONstringify data}}};
+
+		// Link format of the AoWoW talent calculator: a value is written as the character at that index
+		const calculatorAlphabet = "0zMcmVokRsaqbdrfwihuGINALpTjnyxtgevElBCDFHJKOPQSUWXYZ123456789";
+		const calculatorClasses = { 1: "L", 2: "s", 3: "c", 4: "f", 5: "b", 6: "j", 7: "h", 8: "o", 9: "I", 11: "0" };
+		const calculatorBuilds = [];
+		let displayedSpec = 0;
 
 		function createTree(data, learnedTalents, container) {
 			const $columns = $(container).find(".col");
@@ -166,11 +204,45 @@
 			$(container).append($arrow);
 		}
 
+		function encodeTree(spells, learned) {
+			const ranks = spells.map(s => s.id in learned ? learned[s.id].rank : 0);
+			while (ranks.length > 0 && ranks[ranks.length - 1] === 0) {
+				ranks.pop();
+			}
+			let code = "";
+			for (let i = 0; i < ranks.length; i += 2) {
+				// Two talents per character
+				code += calculatorAlphabet[ranks[i] * 6 + (ranks[i + 1] || 0)];
+			}
+			// "Z" ends a tree before its last talent
+			return ranks.length + ranks.length % 2 < spells.length ? code + "Z" : code;
+		}
+
+		function encodeGlyphs(glyphs) {
+			const encodeGroup = group => group
+				.filter(g => g.calculatorIndex !== -1) // Not listed by the calculator
+				.map(g => calculatorAlphabet[g.calculatorIndex])
+				.join("");
+			const major = encodeGroup(glyphs.major);
+			return (major + (major.length < 3 ? "Z" : "") + encodeGroup(glyphs.minor)).replace(/Z+$/, "");
+		}
+
+		function getCalculatorUrl(spec) {
+			const { talents, glyphs } = calculatorBuilds[spec];
+			const includeGlyphs = $("#cb-include-glyphs").prop("checked") && glyphs !== "";
+			return `{{aowow}}/?talent#${talents}${includeGlyphs ? ":" + glyphs : ""}`;
+		}
+
+		function updateExportLink() {
+			$("#export-current").attr("href", getCalculatorUrl(displayedSpec));
+		}
+
 		function main() {
 			for (let spec = 0; spec < 2; ++spec) {
 				const $spec = $(`#talents-spec-${spec}`);
 
 				let nbLearned = 0;
+				let encodedTrees = "";
 				for (const tree of talentsData.trees) {
 					const learned = {};
 					for (const talent of talentsData.talents[spec]) {
@@ -197,32 +269,58 @@
 					$tree.find(".header .name").text(tree.name);
 
 					createTree(tree, learned, $tree[0]);
+					encodedTrees += encodeTree(tree.spells, learned);
 				}
+
+				calculatorBuilds[spec] = {
+					talents: calculatorClasses[talentsData.class] + encodedTrees.replace(/Z+$/, ""),
+					glyphs: encodeGlyphs(talentsData.glyphs[spec]),
+				};
 
 				if (nbLearned === 0 && spec !== 0) {
 					$spec.addClass("hidden");
 					$("#spec-links").hide();
+					$("#export-all-container").hide();
 					continue;
 				}
 
 				const $glyphs = $spec.find(".glyphs");
-				for (const spell of talentsData.glyphs[spec]) {
-					const $a = $("<a>");
-					$a.attr("href", `{{aowow}}?spell=${spell}`);
-					$glyphs.append($a);
-					$glyphs.append("<br>");
+				for (const type of ["major", "minor"]) {
+					const $group = $glyphs.find(`.glyphs-${type}`);
+					for (const { spell } of talentsData.glyphs[spec][type]) {
+						const $a = $("<a>");
+						$a.attr("href", `{{aowow}}?spell=${spell}`);
+						$group.append($a);
+						$group.append("<br>");
+					}
 				}
 				$glyphs.parent().appendTo($spec);
 			}
 
+			$(`#link-spec-${talentsData.activeTalentGroup}`).after(" [ACTIVE]");
+
 			$("#link-spec-0").on("click", () => {
 				$("#talents-spec-0").removeClass("hidden");
 				$("#talents-spec-1").addClass("hidden");
+				displayedSpec = 0;
+				updateExportLink();
 			});
 
 			$("#link-spec-1").on("click", () => {
 				$("#talents-spec-1").removeClass("hidden");
 				$("#talents-spec-0").addClass("hidden");
+				displayedSpec = 1;
+				updateExportLink();
+			});
+
+			$("#cb-include-glyphs").on("change", updateExportLink);
+			updateExportLink();
+
+			$("#export-all").on("click", event => {
+				event.preventDefault();
+				// window.open returns null when the browser blocks the tab
+				const tabs = [0, 1].map(spec => window.open(getCalculatorUrl(spec), "_blank"));
+				$("#export-blocked").toggleClass("is-hidden", tabs.every(tab => tab));
 			});
 
 			if (location.hash === "#1") {
