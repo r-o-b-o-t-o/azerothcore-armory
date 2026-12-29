@@ -23,6 +23,12 @@ export interface IIframeModeConfig {
 	url: string;
 }
 
+export interface IExternalModelViewerConfig {
+	enabled: boolean;
+	scriptUrl: string;
+	dataUrl: string;
+}
+
 export class Config {
 	public aowowUrl: string;
 	public websiteUrl: string;
@@ -33,6 +39,7 @@ export class Config {
 	public hideGameMasters: boolean;
 	public transmogModule: boolean;
 	public useZamCdn: boolean;
+	public externalModelViewer: IExternalModelViewerConfig;
 	public realms: IRealmConfig[];
 	public worldDatabase: IDatabaseConfig;
 	public dbQueryTimeout: number;

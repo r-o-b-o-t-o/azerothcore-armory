@@ -11,6 +11,11 @@
 	"hideGameMasters": true,
 	"transmogModule": false,
 	"useZamCdn": false,
+	"externalModelViewer": {
+		"enabled": false,
+		"scriptUrl": "https://wowgaming.altervista.org/modelviewer/scripts/viewer.min.js",
+		"dataUrl": "https://wowgaming.altervista.org/modelviewer/data/get.php?path="
+	},
 	"realms": [
 		{
 			"name": "AzerothCore",
