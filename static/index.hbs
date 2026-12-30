@@ -3,13 +3,13 @@
 
 <h1 class="title is-size-1">Armory</h1>
 
-<a href="{{websiteRoot}}/arena">Arena Ladder</a>&emsp;
+<a href="{{websiteRoot}}/arena" data-i18n="nav.arenaLadder">Arena Ladder</a>&emsp;
 
 <br><br>
 
 {{#if (not (equalsLength realms 1))}}
 <div id="select-realm-container">
-	<span class="realm-label">Realm:</span>
+	<span class="realm-label" data-i18n="common.realm">Realm:</span>
 	<div class="select">
 		<select id="select-realm">
 			{{#each realms}}
@@ -25,12 +25,12 @@
 <table id="results" class="stripe hover row-border">
 	<thead>
 		<tr>
-			<th>Name</th>
-			<th>Guild</th>
-			<th>Level</th>
-			<th>Class</th>
-			<th>Race</th>
-			<th>Online</th>
+			<th data-i18n="common.name">Name</th>
+			<th data-i18n="common.guild">Guild</th>
+			<th data-i18n="common.level">Level</th>
+			<th data-i18n="common.class">Class</th>
+			<th data-i18n="common.race">Race</th>
+			<th data-i18n="common.online">Online</th>
 		</tr>
 	</thead>
 	<tbody></tbody>
@@ -46,6 +46,7 @@
 
 		dt = $("#results").DataTable({
 			processing: true,
+			language: armoryI18n.dtLanguage(),
 			serverSide: true,
 			searchDelay: 800,
 			ajax: {

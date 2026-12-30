@@ -11,9 +11,9 @@
 		<img class="faction" src="{{websiteRoot}}/img/PlusManz-Horde.png">
 		{{/eq}}
 
-		<div>Total Kills: {{kills.total}}</div>
-		<div>Kills Today: {{kills.today}}</div>
-		<div>Kills Yesterday: {{kills.yesterday}}</div>
+		<div><span data-i18n="character.totalKills">Total Kills:</span> {{kills.total}}</div>
+		<div><span data-i18n="character.killsToday">Kills Today:</span> {{kills.today}}</div>
+		<div><span data-i18n="character.killsYesterday">Kills Yesterday:</span> {{kills.yesterday}}</div>
 	</div>
 
 	{{#each arenaTeams}}
@@ -23,8 +23,8 @@
 				<div class="is-size-4">
 					<a href="{{../websiteRoot}}/arena/team/{{../realm}}/{{this.name}}">{{this.name}}</a>
 				</div>
-				<div class="is-size-5">{{this.type}}v{{this.type}} Team</div>
-				<div>Rating: {{this.rating}}</div>
+				<div class="is-size-5">{{this.type}}v{{this.type}} <span data-i18n="character.teamSuffix">Team</span></div>
+				<div><span data-i18n="common.rating">Rating</span>: {{this.rating}}</div>
 				<div>{{this.seasonWins}} W / {{subtract this.seasonGames this.seasonWins}} L</div>
 			</div>
 			<div class="emblem-container">

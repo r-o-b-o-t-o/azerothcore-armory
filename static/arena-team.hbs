@@ -2,7 +2,7 @@
 {{> datatables}}
 {{> emblems}}
 
-<a href="{{websiteRoot}}/arena">Back to Arena Ladder</a>
+<a href="{{websiteRoot}}/arena" data-i18n="nav.backToArenaLadder">Back to Arena Ladder</a>
 <br><br>
 
 <div id="arena-header">
@@ -15,27 +15,27 @@
 	<div class="info">
 		<div class="team-name is-size-3">{{name}}</div>
 		<div class="is-size-5">
-			{{type}}v{{type}} Team, {{realm}}
+			{{type}}v{{type}} <span data-i18n="character.teamSuffix">Team</span>, {{realm}}
 		</div>
 	</div>
 </div>
 
 <br>
 
-<div class="is-size-5">Rating: {{rating}}</div>
+<div class="is-size-5"><span data-i18n="common.rating">Rating</span>: {{rating}}</div>
 <table id="stats">
 	<thead>
 		<tr>
 			<th></th>
-			<th>Games</th>
-			<th>Wins</th>
-			<th>Losses</th>
-			<th>Win Rate</th>
+			<th data-i18n="common.games">Games</th>
+			<th data-i18n="common.wins">Wins</th>
+			<th data-i18n="common.losses">Losses</th>
+			<th data-i18n="common.winRate">Win Rate</th>
 		</tr>
 	</thead>
 	<tbody>
 		<tr>
-			<td>Week</td>
+			<td data-i18n="common.week">Week</td>
 			<td>{{weekGames}}</td>
 			<td>{{weekWins}}</td>
 			<td>{{subtract weekGames weekWins}}</td>
@@ -46,7 +46,7 @@
 			</td>
 		</tr>
 		<tr>
-			<td>Season</td>
+			<td data-i18n="common.season">Season</td>
 			<td>{{seasonGames}}</td>
 			<td>{{seasonWins}}</td>
 			<td>{{subtract seasonGames seasonWins}}</td>
@@ -60,19 +60,19 @@
 </table>
 
 <br>
-<div class="is-size-5">Members:</div>
+<div class="is-size-5" data-i18n="common.members">Members:</div>
 <table id="members" class="stripe hover row-border">
 	<thead>
 		<tr>
-			<th>Name</th>
-			<th>Class</th>
-			<th>Race</th>
-			<th>Week Wins</th>
-			<th>Week Losses</th>
-			<th>Season Wins</th>
-			<th>Season Losses</th>
-			<th>Rating</th>
-			<th>Online</th>
+			<th data-i18n="common.name">Name</th>
+			<th data-i18n="common.class">Class</th>
+			<th data-i18n="common.race">Race</th>
+			<th data-i18n="arena.weekWins">Week Wins</th>
+			<th data-i18n="arena.weekLosses">Week Losses</th>
+			<th data-i18n="arena.seasonWins">Season Wins</th>
+			<th data-i18n="arena.seasonLosses">Season Losses</th>
+			<th data-i18n="common.rating">Rating</th>
+			<th data-i18n="common.online">Online</th>
 		</tr>
 	</thead>
 	<tbody>
@@ -106,6 +106,7 @@
 
 		const dt = $("#members").DataTable({
 			searching: false,
+			language: armoryI18n.dtLanguage(),
 			paging: false,
 			responsive: {
 				details: true,

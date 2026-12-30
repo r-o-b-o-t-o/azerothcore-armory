@@ -9,13 +9,13 @@
 	}
 </style>
 {{> icons }}
-<script type="application/javascript" src="{{aowow}}/static/widgets/power.js"></script>
+<script type="application/javascript">document.write(`<script src="${armoryI18n.aowowPowerScriptUrl()}"><\/script>`);</script>
 
 {{> character-header }}
 
 <div class="columns">
 	<div class="column has-text-centered title is-size-3">
-		<span>Achievement Points:</span>
+		<span data-i18n="character.achievementPoints">Achievement Points:</span>
 		<span id="total-points"></span>
 		<img id="total-points-icon" src="{{websiteRoot}}/img/UI-Achievement-TinyShield.png">
 	</div>
@@ -29,7 +29,7 @@
 	</div>
 
 	<div class="column is-full-tablet-only">
-		<div class="has-text-centered summary title is-size-4">Recent Achievements</div>
+		<div class="has-text-centered summary title is-size-4" data-i18n="character.recentAchievements">Recent Achievements</div>
 
 		<table id="achievements">
 			<tr id="achievement-template" class="achievement">
@@ -57,7 +57,7 @@
 	</div>
 
 	<div class="column summary is-two-fifths-desktop is-full-tablet">
-		<div class="has-text-centered title is-size-4">Progress Overview</div>
+		<div class="has-text-centered title is-size-4" data-i18n="character.progressOverview">Progress Overview</div>
 		<div id="progress-bars">
 			<div id="progress-template" class="column">
 				<span class="title is-size-5"></span>&emsp;<span class="value"></span>
@@ -71,6 +71,8 @@
 <script type="application/javascript">
 	$(window).on("load", () => {
 		let achievementsData = {};
+		let localizedAchievements = {};
+		const trCat = (name) => armoryI18n.t(`achievementCategories.${name}`, name);
 		let $openCategory;
 		const $achievementTemplate = $("#achievement-template").detach().removeAttr("id");
 		const $progressTemplate = $("#progress-template").detach().removeAttr("id");
@@ -78,7 +80,7 @@
 		function makeCategoryLink(cat) {
 			const $a = $("<a>")
 				.attr("href", "#")
-				.text(cat.nameLang0)
+				.text(trCat(cat.nameLang0))
 				.on("click", () => {
 					if ($openCategory !== undefined && $openCategory !== $a && !$openCategory.data("children")[0].contains($a[0])) {
 						closeCategory();
@@ -108,14 +110,15 @@
 			const $achievement = $achievementTemplate
 				.clone(false)
 				.appendTo($("#achievements"));
-			$achievement.find(".name").text(achievement.title);
-			$achievement.find(".description").text(achievement.description);
+			const locAch = localizedAchievements[achievement.id];
+			$achievement.find(".name").text(locAch ? locAch[0] : achievement.title);
+			$achievement.find(".description").text(locAch ? locAch[1] : achievement.description);
 			$achievement.find(".points .value").text(achievement.points);
 			if (achievement.points === 0) {
 				$achievement.find(".points").addClass("no-points");
 			}
 			$achievement.find(".iconlarge .icon").css("background-image", `url("{{aowow}}/static/images/wow/icons/large/${achievement.icon}.jpg")`);
-			$achievement.find("a").attr("href", `{{aowow}}?achievement=${achievement.id}`);
+			$achievement.find("a").attr("href", armoryI18n.aowowLink(`?achievement=${achievement.id}`));
 
 			if (isEarned) {
 				const date = new Date(achievementsData.earned[achievement.id] * 1000);
@@ -201,7 +204,7 @@
 				totalAchievements += categoryAchievements.length;
 
 				return {
-					name: cat.nameLang0,
+					name: trCat(cat.nameLang0),
 					earned,
 					total: categoryAchievements.length,
 				};
@@ -210,16 +213,22 @@
 			makeProgressBarRow([{ ...findProgress(97) }, { ...findProgress(95) }]);
 			makeProgressBarRow([{ ...findProgress(168) }, { ...findProgress(169) }]);
 			makeProgressBarRow([{ ...findProgress(201) }, { ...findProgress(155) }]);
-			const $totalRow = makeProgressBarRow([{ name: "Achievements Earned", earned: totalAchievementsEarned, total: totalAchievements }]);
+			const $totalRow = makeProgressBarRow([{ name: trCat("Achievements Earned"), earned: totalAchievementsEarned, total: totalAchievements }]);
 			$totalRow.prependTo($("#progress-bars")); // Move the total bar to the top
 		}
 
-		$.getJSON(`{{websiteRoot}}/character/{{{realm}}}/{{guid}}/achievements/data`, (data) => {
+		const activeLang = armoryI18n.getLanguage();
+		const locPromise = activeLang && activeLang !== "en"
+			? $.getJSON(`{{websiteRoot}}/locales/achievements-${encodeURIComponent(activeLang)}.json`).catch(() => ({}))
+			: $.Deferred().resolve({}).promise();
+		$.when($.getJSON(`{{websiteRoot}}/character/{{{realm}}}/{{guid}}/achievements/data`), locPromise).done((dataRes, locRes) => {
+			const data = Array.isArray(dataRes) ? dataRes[0] : dataRes;
+			localizedAchievements = (Array.isArray(locRes) ? locRes[0] : locRes) || {};
 			achievementsData = data;
 
 			const $summaryLink = $("<a>")
 				.attr("href", "#")
-				.text("Summary")
+				.text(trCat("Summary"))
 				.on("click", openSummary)
 				.appendTo($("#categories"));
 
